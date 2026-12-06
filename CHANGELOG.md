@@ -5,6 +5,7 @@ Notable changes to MECE Studio. Newest first. (Open items live in `NEXT_STEPS.md
 ## [Unreleased]
 
 ### Security
+- **Three more advisories cleared (`pnpm audit` now reports none).** Overrides in `pnpm-workspace.yaml`: `ws ^8.23.0` (GHSA-37g9-w4hg-h9qr, high, test tooling via happy-dom), `dompurify ^3.5.0` (GHSA-hrxw-jjj6-2g2j, high, under jspdf, whose latest release 4.2.1 still only asks for ^3.3.1) and `minimatch ^11.0.10` (GHSA-3924-r96c-gp9w, low, build-time via workbox-build). Each carries a comment saying when it can go. Nothing a user sees changes.
 - **Dependency advisories cleared (20 by `pnpm audit`, 8 high).** `nanoid` floor raised to 5.1.16 (GHSA-28wg-ghj8-5hjv); `vitest` / `@vitest/coverage-v8` to 4.1.12 and `happy-dom` to 21.0.4, test tooling only; `dompurify` (under jspdf), `smol-toml` and `zod` (under knip) and `source-map-js` refreshed inside their parents' ranges. Two overrides join `brace-expansion` in `pnpm-workspace.yaml`: `image-size ^2.0.3`, which pptxgenjs declares but never imports, and `glob ^14.0.2` under workbox-build, verified by an identical service-worker precache list before and after. Nothing a user sees changes.
 
 ### Added

@@ -25,3 +25,15 @@ overrides:
   # list in dist/sw.js before and after. Drop once workbox-build declares
   # glob >=14.0.2 itself.
   glob: ^14.0.2
+  # GHSA-37g9-w4hg-h9qr (high, ws <8.23.0). Test tooling only: vitest ->
+  # happy-dom -> ws, never shipped or run outside the test runner. Drop once
+  # happy-dom's own range resolves ws >=8.23.0 without help.
+  ws: ^8.23.0
+  # GHSA-hrxw-jjj6-2g2j (high, dompurify <3.5.0). jspdf 4.2.1 (latest) only
+  # asks for ^3.3.1, so no jspdf bump carries the fix; the range already allows
+  # it, this pins the floor. Drop once jspdf declares dompurify >=3.5.0.
+  dompurify: ^3.5.0
+  # GHSA-3924-r96c-gp9w (low, minimatch 11.0.6-11.0.9). Build-time only, via
+  # workbox-build -> glob. Drop once glob/workbox-build resolve minimatch
+  # >=11.0.10 on their own.
+  minimatch: ^11.0.10
