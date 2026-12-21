@@ -408,5 +408,15 @@
     "featureManualPct": 100,
     "featureBookPct": 89,
     "featureExamplePct": 15.4
+  },
+  {
+    "date": "2026-12-21",
+    "linesTsJs": 28576,
+    "coveragePct": 90.62,
+    "tests": 696,
+    "bundleKb": 112.6,
+    "featureManualPct": 100,
+    "featureBookPct": 89,
+    "featureExamplePct": 15.4
   }
 ]

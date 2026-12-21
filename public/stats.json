@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-15T01:45:31.297Z",
-  "commit": "5b28a43",
+  "generatedAt": "2026-12-21T13:21:49.577Z",
+  "commit": "210b539",
   "headline": {
     "linesTsJs": 28576,
     "tests": 696,
     "lineCoveragePct": 90.62,
-    "commits": 363,
-    "ageDays": 186,
+    "commits": 365,
+    "ageDays": 193,
     "trackedFiles": 327,
     "featureManualPct": 100,
     "featureBookPct": 89,
@@ -41,7 +41,7 @@
     {
       "category": "Docs (Markdown)",
       "files": 24,
-      "lines": 3238
+      "lines": 3239
     }
   ],
   "coverage": {
@@ -144,19 +144,19 @@
         "commits": 5
       },
       {
-        "file": "src/store/index.ts",
-        "commits": 5
-      },
-      {
-        "file": "src/i18n/locales/en/app.ts",
-        "commits": 5
-      },
-      {
         "file": "src/components/inspector/Inspector.tsx",
         "commits": 4
       },
       {
         "file": "src/domain/export.ts",
+        "commits": 4
+      },
+      {
+        "file": "src/i18n/locales/en/inspector.ts",
+        "commits": 4
+      },
+      {
+        "file": "src/store/index.ts",
         "commits": 4
       }
     ],
@@ -173,8 +173,8 @@
     "nonNull": 0
   },
   "bundle": {
-    "eagerJsGzipKb": 113.9,
-    "totalJsGzipKb": 566.8,
+    "eagerJsGzipKb": 112.6,
+    "totalJsGzipKb": 562.7,
     "cssGzipKb": 9.6,
     "budgetKb": 115,
     "withinBudget": true
@@ -348,17 +348,17 @@
   },
   "git": {
     "born": "2026-06-11T17:11:43+02:00",
-    "ageDays": 186,
-    "commits": 363,
-    "commits7d": 0,
+    "ageDays": 193,
+    "commits": 365,
+    "commits7d": 2,
     "authors": [
       {
         "name": "Dann Bleeker Pedersen",
-        "count": 149
+        "count": 150
       },
       {
         "name": "github-actions[bot]",
-        "count": 135
+        "count": 136
       },
       {
         "name": "Claude",
@@ -370,9 +370,9 @@
       }
     ],
     "churn30d": {
-      "added": 866,
-      "removed": 877
+      "added": 997,
+      "removed": 1022
     },
-    "changelogEntries": 145
+    "changelogEntries": 146
   }
 }
