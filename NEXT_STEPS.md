@@ -62,7 +62,7 @@ Reviewed and deliberately left out:
 - **The book isn't available offline.** `Issue-Trees-with-MECE-Studio.pdf` (483 KB) and
   `.epub` (82 KB) ship to the site root and are linked from About and the Start
   page, but they are deliberately not precached — `globPatterns` excludes
-  pdf/epub so the install-time precache stays at ~0.59 MiB. Workbox precaching is
+  pdf/epub so the install-time precache stays at ~1.9 MiB. Workbox precaching is
   all-or-nothing, so a multi-MiB artifact on the install path risks the worker
   never activating at all, which is a far worse failure than a book that needs a
   connection. If offline reading is wanted, add a `runtimeCaching` **CacheFirst**
@@ -71,7 +71,7 @@ Reviewed and deliberately left out:
   install precache.)
 - **Playwright's pinned browser is still absent from this container.** The
   pre-installed Chromium doesn't match the version `@playwright/test` expects, so
-  `pnpm test:e2e` fails at launch on its own. Pointing `use.launchOptions.executablePath`
+  `pnpm e2e` fails at launch on its own. Pointing `use.launchOptions.executablePath`
   at an installed Chromium runs the suite fine (`offline.spec.ts` and `about.spec.ts`
   both pass that way), but that is a local override, not something to commit —
   CI's e2e job runs the correct pinned browser and stays authoritative.
@@ -92,6 +92,11 @@ Reviewed and deliberately left out:
 
 ## Tooling backlog
 
+- **Pin the two third-party actions to a commit.** `pnpm/action-setup@v6` and
+  `dawidd6/action-send-mail@v17` are referenced by tag, and a tag can be moved.
+  The mail action receives the SMTP password, and `action-setup` runs in jobs that
+  can push to `main`, so a commit SHA (with the tag in a comment) is the safer
+  reference. Needs someone to look the SHAs up on GitHub.
 - **Extend the Playwright e2e suite** as new UI lands — coverage is already broad (see `e2e/`; runs in CI).
 - **Four majors held back**, each a deliberate deferral rather than an oversight. `pnpm audit` is clean at 0 advisories, so none of these is a security matter; take them one per PR, with `pnpm verify` as the judge.
   - `typescript` 6 → **7** — the compiler the whole gate rests on. Its own release, its own PR.

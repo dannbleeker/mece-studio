@@ -119,7 +119,7 @@ The sidebar switches the main view:
 
 - **Your templates** — any tree you've banked with **⋯ → Save as template…**.
   Saving keeps the tree's *structure* — labels, splits, dimensions — and strips
-  values, evidence, and status, so a diligence checklist or a standard tree opens
+  values, evidence, status, facts, and combined causes, so a diligence checklist or a standard tree opens
   clean for the next engagement. Each of your templates can be deleted from its
   card.
 - **Decomposition frameworks** — one tile per split type (formula, segments, process,
@@ -351,7 +351,8 @@ or unfold the whole tree at once.
 
 **Find on the canvas.** The search box (top-left) rings every node whose label
 matches as you type and shows a match count. Press <kbd>Enter</kbd> to zoom to the
-matches — useful in a large tree.
+matches — useful in a large tree. Matches inside a collapsed branch count too, and
+<kbd>Enter</kbd> unfolds it.
 
 **Screen readers.** The canvas is a proper **tree** to assistive tech — each node
 is a *treeitem* that announces its depth, whether it's expanded or collapsed, and
@@ -575,10 +576,13 @@ formats:
 - **Copy share link** — packs the whole tree into a backend-free `#doc=` URL on
   your clipboard. Anyone opening the link gets the tree imported as a **new**
   tree in *their* library — nothing is uploaded anywhere; the document travels
-  inside the link itself.
+  inside the link itself. A link that was cut short on the way says so instead of
+  opening nothing.
 - **Markdown** — **⋯ → Copy Markdown** copies the tree as a structured outline:
   each node's value, hypothesis status, priority, MECE state, notes, and evidence,
-  so a pasted outline holds the whole analysis.
+  so a pasted outline holds the whole analysis. Facts and combined causes are
+  quoted blocks, and kill tests, predictions and status history are in italics;
+  **Import outline** skips those, so the outline comes back as the same branches.
 - **Save to a file** — **⋯ → Save** writes the full document to a `.json` file.
   In browsers that support it (Chrome, Edge), the first Save asks where to put
   the file and every later **Save** writes straight back to it; **Save As…**
@@ -609,7 +613,7 @@ down the app's first load.
   band, value, and evidence** — the same analysis the Markdown export holds, so
   nothing is silently dropped on paper. Click **Print** to print it (or save as
   PDF from your browser's print dialog); the app chrome is hidden so only the
-  tree prints.
+  tree prints, over as many pages as it needs.
 
 ## Undo, redo, and autosave
 
