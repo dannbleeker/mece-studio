@@ -29,7 +29,9 @@ export function safeUrl(url: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
-  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : undefined;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return undefined;
+  // Exports write it as `<url>` inside a line of Markdown: these would end it early.
+  return trimmed.replace(/[\s<>"]/g, encodeURIComponent);
 }
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;

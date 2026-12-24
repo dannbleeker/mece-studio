@@ -35,11 +35,27 @@ export function metaTag(node: IssueNode, m: EditorMessages): string {
   return parts.length > 0 ? ` — ${parts.join(', ')}` : '';
 }
 
+/** Free text that may span lines, folded onto one so it can't break the outline. */
+const oneLine = (text: string): string => text.trim().replace(/\s*\n\s*/g, ' ');
+
 function detailNote(detail: string | undefined, indent: string): string {
   if (!detail || detail.trim() === '') return '';
-  const oneLine = detail.trim().replace(/\s*\n\s*/g, ' ');
-  return `\n${indent}  _${oneLine}_`;
+  return `\n${indent}  _${oneLine(detail)}_`;
 }
+
+/**
+ * A sub-bullet about its node rather than under it (kill test, history…). Set in
+ * italics so it reads as an aside, and so the importer can tell it from a branch
+ * whatever language it was written in.
+ */
+const aside = (text: string, indent: string): string => `${indent}  - _${oneLine(text)}_`;
+
+/**
+ * A section about the tree, not part of it (facts, combined causes): quoted, for
+ * the same two reasons.
+ */
+const quoted = (heading: string, body: string[]): string[] =>
+  [heading, '', ...body].map((line) => `> ${oneLine(line)}`.trimEnd());
 
 /** Evidence as sub-bullets under a node, e.g. "  - ✓ (strong) summary". */
 export function evidenceLines(
@@ -73,16 +89,16 @@ function diagnosisLines(
   m: EditorMessages
 ): string[] {
   const out: string[] = [];
-  if (node.killTest) out.push(`${indent}  - ${m.exports.killTestLine({ text: node.killTest })}`);
+  if (node.killTest) out.push(aside(m.exports.killTestLine({ text: node.killTest }), indent));
   if (node.prediction) {
-    out.push(`${indent}  - ${m.exports.predictionLine({ text: node.prediction })}`);
+    out.push(aside(m.exports.predictionLine({ text: node.prediction }), indent));
   }
   const facts = factsOf(doc);
   const verdicts = explainsOf(node);
   if (facts.some((f) => f.id in verdicts)) {
     const yes = facts.filter((f) => verdicts[f.id] === 'yes').length;
     const failed = facts.filter((f) => verdicts[f.id] === 'no').map((f) => f.is);
-    out.push(`${indent}  - ${m.exports.explainsLine({ yes, total: facts.length, failed })}`);
+    out.push(aside(m.exports.explainsLine({ yes, total: facts.length, failed }), indent));
   }
   return out;
 }
@@ -90,7 +106,7 @@ function diagnosisLines(
 /** The status-history line under a node, or nothing when its status never changed. */
 function historyLines(node: IssueNode, indent: string, m: EditorMessages): string[] {
   const log = statusLogOf(node);
-  return log.length > 0 ? [`${indent}  - ${m.exports.statusHistory({ entries: log })}`] : [];
+  return log.length > 0 ? [aside(m.exports.statusHistory({ entries: log }), indent)] : [];
 }
 
 function nodeBlock(
@@ -123,36 +139,31 @@ function nodeBlock(
 export function toMarkdown(doc: IssueTreeDoc, m: EditorMessages): string {
   const root = doc.nodes[doc.rootId];
   const lines: string[] = [
-    `# ${root?.label ?? doc.title}${root ? metaTag(root, m) : ''}${meceNote(doc, doc.rootId, m)}${detailNote(root?.detail, '')}`,
+    `# ${root?.label || doc.title}${root ? metaTag(root, m) : ''}${meceNote(doc, doc.rootId, m)}${detailNote(root?.detail, '')}`,
     '',
   ];
   const facts = factsOf(doc);
   if (facts.length > 0) {
-    lines.push(m.exports.factsHeading, '');
-    for (const f of facts) {
-      lines.push(
-        m.exports.factLine(
-          f.isNot
-            ? { dimension: f.dimension, is: f.is, isNot: f.isNot }
-            : { dimension: f.dimension, is: f.is }
-        )
-      );
-    }
-    lines.push('');
+    const body = facts.map((f) =>
+      m.exports.factLine(
+        f.isNot
+          ? { dimension: f.dimension, is: f.is, isNot: f.isNot }
+          : { dimension: f.dimension, is: f.is }
+      )
+    );
+    lines.push(...quoted(m.exports.factsHeading, body), '');
   }
   if (root && root.evidence.length > 0) lines.push(...evidenceLines(root.evidence, '', m), '');
   for (const child of childrenOf(doc, doc.rootId)) nodeBlock(doc, child.id, 0, lines, m);
   const links = linksOf(doc);
   if (links.length > 0) {
-    lines.push('', m.exports.linksHeading, '');
     const name = (id: NodeId) => doc.nodes[id]?.label || m.content.untitled;
-    for (const l of links) {
-      lines.push(
-        m.exports.linkLine(
-          l.note ? { a: name(l.a), b: name(l.b), note: l.note } : { a: name(l.a), b: name(l.b) }
-        )
-      );
-    }
+    const body = links.map((l) =>
+      m.exports.linkLine(
+        l.note ? { a: name(l.a), b: name(l.b), note: l.note } : { a: name(l.a), b: name(l.b) }
+      )
+    );
+    lines.push('', ...quoted(m.exports.linksHeading, body));
   }
   return `${lines.join('\n')}\n`;
 }

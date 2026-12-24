@@ -137,7 +137,7 @@ export function synthesise(doc: IssueTreeDoc, m: EditorMessages): string {
       ? m.exports.synthLead({ label: top.label })
       : m.exports.synthLeadTip;
 
-  const lines: string[] = [`# ${root?.label ?? doc.title}`, ''];
+  const lines: string[] = [`# ${root?.label || doc.title}`, ''];
   // Situation → Complication → Answer: the SCR/SCQA storyline the brief seeds.
   const brief = doc.problemBrief;
   if (brief?.situation) lines.push(`${m.exports.markers.situation} ${brief.situation}`, '');

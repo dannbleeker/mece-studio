@@ -13,25 +13,38 @@
 
 /** Elements removed wholesale — they can load or run code. */
 const DANGEROUS_TAGS = new Set(['script', 'iframe', 'object', 'embed', 'link', 'meta', 'base']);
-/** Attributes that carry a URL we must vet for a dangerous scheme. */
-const URL_ATTRS = new Set(['href', 'xlink:href', 'src']);
-/** Schemes that execute when the document is opened. */
-const DANGEROUS_URL = /^\s*(?:javascript|vbscript|data:text\/html)/i;
+/** Attributes that carry a URL we must vet, by local name so `xlink:href` (any prefix) counts. */
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction']);
+/** Schemes that execute when followed. `data:` is only safe as an image or a font. */
+const DANGEROUS_URL = /^(?:javascript:|vbscript:|data:(?!image\/|font\/))/i;
+
+/** A name without its namespace prefix, lower-cased: `<svg:script>` is a script too. */
+const localName = (name: string): string => name.slice(name.indexOf(':') + 1).toLowerCase();
+
+/**
+ * Whether a URL would run code. Browsers ignore control characters and
+ * whitespace while reading a scheme, so `java\nscript:` counts; drop them first.
+ */
+const isDangerousUrl = (url: string): boolean =>
+  DANGEROUS_URL.test([...url].filter((c) => c > ' ').join(''));
+
+/** SVG animation can write an attribute after load, past any check made here. */
+function animatesUnsafely(el: Element): boolean {
+  const target = localName(el.getAttribute('attributeName')?.trim() ?? '');
+  return URL_ATTRS.has(target) || target.startsWith('on');
+}
 
 /** Recursively strip dangerous elements and attributes in-place. */
 function scrub(el: Element): void {
   for (const child of Array.from(el.children)) {
-    if (DANGEROUS_TAGS.has(child.tagName.toLowerCase())) child.remove();
+    if (DANGEROUS_TAGS.has(localName(child.tagName)) || animatesUnsafely(child)) child.remove();
     else scrub(child);
   }
   for (const name of el.getAttributeNames()) {
-    const lower = name.toLowerCase();
+    const local = localName(name);
     // Event handlers (onload, onclick, onbegin, …) never belong in an export.
-    if (lower.startsWith('on')) {
-      el.removeAttribute(name);
-      continue;
-    }
-    if (URL_ATTRS.has(lower) && DANGEROUS_URL.test(el.getAttribute(name) ?? '')) {
+    const handler = local.startsWith('on');
+    if (handler || (URL_ATTRS.has(local) && isDangerousUrl(el.getAttribute(name) ?? ''))) {
       el.removeAttribute(name);
     }
   }
@@ -48,7 +61,7 @@ export function sanitizeSvg(svg: string): string {
   // A parse error yields a <parsererror> document — refuse to emit it.
   if (doc.getElementsByTagName('parsererror').length > 0) return '';
   const root = doc.documentElement;
-  if (root.tagName.toLowerCase() !== 'svg') return '';
+  if (localName(root.tagName) !== 'svg') return '';
   scrub(root);
   return new XMLSerializer().serializeToString(root);
 }

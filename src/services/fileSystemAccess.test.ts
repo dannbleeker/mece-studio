@@ -70,6 +70,8 @@ describe('serializeTree / suggestedFileName', () => {
   it('derives a filesystem-friendly name from the root question', () => {
     expect(suggestedFileName(createDoc('Why are sales down?', 1))).toBe('why-are-sales-down.json');
     // A title that slugifies to nothing falls back to a generic name.
+    // Cut to length first: a cut that lands on a dash must not leave it trailing.
+    expect(suggestedFileName(createDoc(`${'a'.repeat(59)} b`, 1))).toBe(`${'a'.repeat(59)}.json`);
     expect(suggestedFileName(createDoc('###', 1))).toBe('mece-tree.json');
   });
 });

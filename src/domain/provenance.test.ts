@@ -27,6 +27,10 @@ describe('safeUrl', () => {
     }
   });
 
+  it('encodes what would end the link early in Markdown', () => {
+    expect(safeUrl('https://a.example/x> [y](z)')).toBe('https://a.example/x%3E%20[y](z)');
+  });
+
   it('ignores a non-string value', () => {
     expect(safeUrl(42 as unknown as string)).toBeUndefined();
     expect(safeUrl(undefined)).toBeUndefined();

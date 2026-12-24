@@ -139,7 +139,7 @@ export function answerPageHtml(doc: IssueTreeDoc, m: EditorMessages): string {
     })
     .join('\n');
 
-  const title = escapeHtml(doc.nodes[doc.rootId]?.label ?? m.exports.answerPage.title);
+  const title = escapeHtml(doc.nodes[doc.rootId]?.label || m.exports.answerPage.title);
   return `<!doctype html>
 <html lang="${m.exports.answerPage.lang}">
 <head>

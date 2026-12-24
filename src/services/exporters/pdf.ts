@@ -8,7 +8,8 @@
 
 import type { ExportHeader, RenderedImage } from './image';
 
-const HEADER_H = 64; // px band above the image when a title header is given
+const HEADER_H = 64; // px band above the image when a one-line title header is given
+const TITLE_PT = 16;
 
 /** Build a single-page PDF of `image`, optionally with a title band, and save it. */
 export async function saveTreePdf(
@@ -17,7 +18,15 @@ export async function saveTreePdf(
   header?: ExportHeader
 ): Promise<void> {
   const { jsPDF } = await import('jspdf');
-  const bandH = header ? HEADER_H : 0;
+  const maxWidth = image.width - 40;
+  // A long key question wraps, so the band grows with it. Measured before the
+  // real page exists, because the page's height depends on the answer.
+  const probe = new jsPDF({ unit: 'px' });
+  probe.setFontSize(TITLE_PT);
+  const title: string[] = header ? probe.splitTextToSize(header.title, maxWidth) : [];
+  const extra =
+    (Math.max(1, title.length) - 1) * (probe.getLineHeight() / probe.internal.scaleFactor);
+  const bandH = header ? HEADER_H + extra : 0;
   const pageH = image.height + bandH;
   const pdf = new jsPDF({
     orientation: image.width >= pageH ? 'landscape' : 'portrait',
@@ -28,12 +37,12 @@ export async function saveTreePdf(
     pdf.setFillColor(63, 111, 176); // #3f6fb0 accent
     pdf.rect(0, 0, image.width, 5, 'F'); // accent bar
     pdf.setTextColor(31, 41, 55); // #1f2937
-    pdf.setFontSize(16);
-    pdf.text(header.title, 20, 34, { maxWidth: image.width - 40 });
+    pdf.setFontSize(TITLE_PT);
+    pdf.text(title, 20, 34);
     if (header.subtitle) {
       pdf.setTextColor(107, 114, 128); // #6b7280
       pdf.setFontSize(10);
-      pdf.text(header.subtitle, 20, 52, { maxWidth: image.width - 40 });
+      pdf.text(header.subtitle, 20, 52 + extra, { maxWidth });
     }
   }
   pdf.addImage(image.dataUrl, 'PNG', 0, bandH, image.width, image.height);

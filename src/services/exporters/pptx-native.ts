@@ -14,7 +14,7 @@
  */
 
 import type { Edge } from '@xyflow/react';
-import type { IssueFlowNode } from '@/components/canvas/projection';
+import { type IssueFlowNode, LINK_EDGE_PREFIX } from '@/components/canvas/projection';
 import { NODE_HEIGHT, NODE_WIDTH } from '@/domain/constants';
 import type { EditorMessages } from '@/i18n/types';
 import type { ExportHeader } from './image';
@@ -78,6 +78,8 @@ interface PptxNodeSpec {
 interface PptxLineSpec extends Rect {
   flipH: boolean;
   flipV: boolean;
+  /** A combined-cause overlay, drawn dotted as on the canvas, not a branch of the tree. */
+  link: boolean;
 }
 interface PptxShapes {
   nodes: PptxNodeSpec[];
@@ -238,6 +240,7 @@ export function layoutPptxShapes(
       h: Math.abs(y2 - y1),
       flipH: x2 < x1,
       flipV: y2 < y1,
+      link: e.id.startsWith(LINK_EDGE_PREFIX),
     });
   }
 
@@ -294,7 +297,9 @@ export async function saveTreePptxNative(
       h: ln.h,
       flipH: ln.flipH,
       flipV: ln.flipV,
-      line: { color: 'CFCBC0', width: 1 },
+      line: ln.link
+        ? { color: '8A6BB5', width: 1, dashType: 'sysDash' }
+        : { color: 'CFCBC0', width: 1 },
     });
   }
   for (const spec of nodeSpecs) {
