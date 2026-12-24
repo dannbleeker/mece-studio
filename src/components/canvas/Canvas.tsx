@@ -364,11 +364,15 @@ function Flow() {
   // libraries are loaded on demand (see services/exporters).
   useEffect(() => {
     if (!exportRequest) return;
+    const failed = (): void => {
+      showToast('error', m.canvas.exportFailed);
+    };
     const run = async () => {
       // SVG goes straight to a (sanitised) text file — no raster step.
       if (exportRequest === 'svg') {
         const rendered = await renderCanvasSvg(getNodes());
-        if (rendered) downloadText('mece-tree.svg', rendered.svg, 'image/svg+xml');
+        if (!rendered) return failed();
+        downloadText('mece-tree.svg', rendered.svg, 'image/svg+xml');
         return;
       }
       // PPTX renders native (editable) shapes for normal trees — no raster step —
@@ -381,12 +385,13 @@ function Flow() {
           await saveTreePptxNative(rfNodes, getEdges(), 'mece-tree.pptx', m, header);
         } else {
           const image = await renderCanvasPng(rfNodes);
-          if (image) await saveTreePptx(image, 'mece-tree.pptx', header);
+          if (!image) return failed();
+          await saveTreePptx(image, 'mece-tree.pptx', header);
         }
         return;
       }
       const image = await renderCanvasPng(getNodes());
-      if (!image) return;
+      if (!image) return failed();
       if (exportRequest === 'png') downloadDataUrl('mece-tree.png', image.dataUrl);
       else if (exportRequest === 'copy') {
         // Copy the image to the clipboard; fall back to a download where unsupported.
@@ -399,7 +404,7 @@ function Flow() {
     // Exporters are lazy chunks: offline, an un-precached one rejects on import and
     // this whole effect used to swallow it — the menu item did nothing, no error,
     // no file, nothing in the UI to distinguish "failed" from "still working".
-    void run().catch(() => showToast('error', m.canvas.exportFailed));
+    void run().catch(failed);
     requestExport(null);
   }, [exportRequest, getNodes, getEdges, requestExport, m, locale]);
 
