@@ -9,7 +9,7 @@
  * wording, so the same state never gets two spellings.
  */
 import type { TreeMode } from '@/domain/types';
-import { quote } from './_locale';
+import { num, quote } from './_locale';
 
 /** The header badge for a tree that asks "why?" or "how?". */
 const modeBadge: Record<TreeMode, string> = {
@@ -151,6 +151,9 @@ export const app = {
     '# Why are sales down?\n- Pricing\n  - Too high vs competitors\n- Demand\n- Distribution',
   importError: "Couldn't read that as a Markdown outline, OPML, or a tree's JSON.",
   importSubmit: 'Import',
+  /** The importer stops at a fixed size, so the end of a long outline can be missing. */
+  importCapped: ({ max }: { max: number }) =>
+    `One import reads at most ${num(max)} items. Check that the end of your outline made it in.`,
 
   /** Quick capture: one issue per line, added under the selected node. */
   quickAddTitle: 'Quick add issues',

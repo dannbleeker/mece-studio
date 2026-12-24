@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { showToast } from '@/components/toast/toastStore';
+import { MAX_NODES } from '@/domain/markdownImport';
 import { useMessages } from '@/i18n/useMessages';
 import { importText } from '@/services/import';
 import { useStore } from '@/store';
@@ -27,6 +29,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     openDoc(result.doc);
+    if (result.format !== 'json' && Object.keys(result.doc.nodes).length >= MAX_NODES) {
+      showToast('info', m.app.importCapped({ max: MAX_NODES }));
+    }
     onClose();
   };
 
@@ -43,7 +48,11 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         placeholder={m.app.importPlaceholder}
         className="mt-4 w-full resize-y rounded-lg border border-neutral-200 bg-white p-3 font-mono text-[13px] text-neutral-800 outline-none focus-visible:ring-2 focus-visible:ring-[#3f6fb0]/40"
       />
-      {error && <p className="mt-2 text-[13px] text-[#b3261e]">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-[13px] text-[#b3261e]">
+          {error}
+        </p>
+      )}
       <div className="mt-4 flex justify-end gap-2">
         <button
           type="button"

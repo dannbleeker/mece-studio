@@ -13,7 +13,7 @@ export interface ImportLabels {
 
 /** An OPML `<outline>`'s label — `text` (the OPML standard) or `title`. */
 function outlineLabel(el: Element): string {
-  return (el.getAttribute('text') ?? el.getAttribute('title') ?? '').trim();
+  return el.getAttribute('text')?.trim() || el.getAttribute('title')?.trim() || '';
 }
 
 /** Direct `<outline>` children of an element. */
