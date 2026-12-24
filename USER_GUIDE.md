@@ -121,7 +121,7 @@ The sidebar switches the main view:
   Saving keeps the tree's *structure* — labels, splits, dimensions — and strips
   values, evidence, status, facts, and combined causes, so a diligence checklist or a standard tree opens
   clean for the next engagement. Each of your templates can be deleted from its
-  card.
+  card, after a confirmation.
 - **Decomposition frameworks** — one tile per split type (formula, segments, process,
   binary, framework, freeform) with its hint and the starter branches it scaffolds;
   binary and formula are tagged **provably MECE**. Click one to create a new tree
@@ -593,7 +593,8 @@ formats:
 - **Import an outline** — **⋯ → Import outline…** turns a pasted **Markdown
   outline** (headings or `-`/`*`/numbered bullets, nested by indentation) into a
   fresh tree: the first heading or line becomes the root question, everything
-  else nests beneath it. It also accepts **OPML** (the outline format MindManager,
+  else nests beneath it. One import reads at most 500 items, and says when it
+  stopped there. It also accepts **OPML** (the outline format MindManager,
   OmniOutliner, Workflowy, Dynalist and most mind-mappers export — nested
   `<outline>`s become the tree) and a tree's **JSON** — the format is
   auto-detected. Imports open as a **new** library entry, so your current tree

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dialog } from '@/components/Dialog';
 import { PromptDialog } from '@/components/PromptDialog';
+import { modalOpen } from '@/components/shortcutScope';
 import type { ExampleTree } from '@/domain/examples';
 import { buildFrameworkTree, type FrameworkTemplate } from '@/domain/frameworks';
 import { meceSummary } from '@/domain/meceStatus';
@@ -63,7 +64,7 @@ function TemplatesPage({
 }: {
   userTemplates: UserTemplate[];
   onOpenTemplate: (t: UserTemplate) => void;
-  onDeleteTemplate: (id: string) => void;
+  onDeleteTemplate: (t: UserTemplate) => void;
   onPickFramework: (type: DecompositionType) => void;
   onPickFrameworkTemplate: (t: FrameworkTemplate) => void;
   onPickExample: (ex: ExampleTree) => void;
@@ -96,7 +97,7 @@ function TemplatesPage({
                 <span className="text-[11px] text-neutral-400">{m.start.customTemplate}</span>
                 <button
                   type="button"
-                  onClick={() => onDeleteTemplate(t.id)}
+                  onClick={() => onDeleteTemplate(t)}
                   aria-label={m.start.deleteTemplateNamed({ name: t.name })}
                   title={m.start.deleteTemplate}
                   className="absolute top-2 right-2 rounded px-1 text-[12px] text-neutral-300 hover:text-[#bd4a3a]"
@@ -164,6 +165,7 @@ export function StartPage() {
   const [query, setQuery] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingTemplate, setDeletingTemplate] = useState<UserTemplate | null>(null);
   const [buildQuestion, setBuildQuestion] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -172,6 +174,7 @@ export function StartPage() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        if (modalOpen()) return; // the search box is behind it
         setSection('all');
         searchRef.current?.focus();
       }
@@ -277,7 +280,7 @@ export function StartPage() {
             <TemplatesPage
               userTemplates={userTemplates}
               onOpenTemplate={(t) => openDoc(t.doc)}
-              onDeleteTemplate={deleteTemplate}
+              onDeleteTemplate={setDeletingTemplate}
               onPickFramework={onPickFramework}
               onPickFrameworkTemplate={onPickFrameworkTemplate}
               onPickExample={onPickExample}
@@ -334,6 +337,16 @@ export function StartPage() {
           submitLabel={m.start.rename}
           onSubmit={(name) => renameDoc(renamingId, name)}
           onClose={() => setRenamingId(null)}
+        />
+      )}
+      {deletingTemplate && (
+        <ConfirmDialog
+          label={m.start.deleteTemplate}
+          message={m.start.deleteDialogMessage({ name: deletingTemplate.name })}
+          confirmLabel={m.start.deleteTemplate}
+          destructive
+          onConfirm={() => deleteTemplate(deletingTemplate.id)}
+          onClose={() => setDeletingTemplate(null)}
         />
       )}
       {deletingId && (

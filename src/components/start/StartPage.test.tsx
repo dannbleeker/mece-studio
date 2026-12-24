@@ -132,4 +132,35 @@ describe('StartPage', () => {
     expect(s().library).toHaveLength(0);
     expect(screen.getByText(en.start.noTreesYet)).toBeTruthy();
   });
+
+  it('asks before deleting a saved template', () => {
+    useStore.setState({ userTemplates: [{ id: 't1', name: 'Mine', doc: s().doc }] });
+    render(<StartPage />);
+    fireEvent.click(screen.getByRole('button', { name: en.start.section.templates }));
+    const remove = screen.getByRole('button', {
+      name: en.start.deleteTemplateNamed({ name: 'Mine' }),
+    });
+    fireEvent.click(remove);
+    expect(s().userTemplates).toHaveLength(1);
+    const dialog = screen.getByRole('dialog', { name: en.start.deleteTemplate });
+    fireEvent.click(within(dialog).getByRole('button', { name: en.start.deleteTemplate }));
+    expect(s().userTemplates).toHaveLength(0);
+  });
+
+  it('leaves ⌘K alone while a dialog covers the page', () => {
+    render(<StartPage />);
+    fireEvent.click(screen.getByRole('button', { name: en.start.buildTree }));
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(document.activeElement).not.toBe(screen.getByLabelText(en.start.searchLabel));
+    expect(screen.getByText(en.start.heroTitle)).toBeTruthy();
+  });
+
+  it('does not take an IME confirmation for "build it"', () => {
+    render(<StartPage />);
+    const field = screen.getByLabelText(en.start.questionLabel);
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.queryByRole('dialog')).toBeTruthy();
+  });
 });

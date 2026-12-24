@@ -31,6 +31,10 @@ Notable changes to MECE Studio. Newest first. (Open items live in `NEXT_STEPS.md
 - **Printing a tree longer than one page prints all of it.** The preview printed as a fixed box, so everything after the first page was cut off without a word. It also left out what was recorded on the key question itself: its status, value, evidence and warnings. Printing without the preview open no longer gives a blank page.
 - **You are told when your changes are not being saved.** With the browser's storage full or blocked, every edit was refused in silence and the tree was gone on the next load. A notice now stays up for as long as that lasts, with the way out: save the tree to a file.
 - **Two negations are not a complement.** A binary split of "No budget / No time" read as provably MECE; only one side may negate the other.
+- **Touch screens show the card and tab buttons.** Rename, duplicate, delete and close-tab appeared only on hover, so on a tablet they were invisible yet still answered a tap.
+- **Deleting a saved template asks first,** as deleting a tree always has.
+- **An import that hits the 500-item limit says so** instead of quietly dropping the rest.
+- **A Situation or Complication typed over several lines stays whole** in the synthesis and the answer page; the extra lines used to turn into branches or stray notes.
 - **Large trees are no longer cropped in PNG, SVG and PDF exports.** The picture stopped shrinking at 50%, so a wide tree lost its edges. A long key question no longer overlaps the PDF's date and picture, and the PDF file is many times smaller.
 - **Keyboard shortcuts stay where they belong.** They fired behind an open dialog and on a focused button; the arrow keys also nudged the selected card, walked into folded branches and ignored the on-screen order; and Shift+Tab could not leave the canvas.
 - **Ctrl/⌘-click keeps the rest of the selection.** Adding a second node dropped the first.

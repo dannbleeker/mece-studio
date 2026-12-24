@@ -10,12 +10,15 @@
 const closest = (target: EventTarget | null, selector: string): Element | null =>
   target instanceof Element ? target.closest(selector) : null;
 
+/** A dialog is covering the page. */
+export const modalOpen = (): boolean => document.querySelector('[aria-modal="true"]') !== null;
+
 /** The key belongs to a field being typed in, or to a dialog covering the canvas. */
 export function shortcutsBlocked(e: KeyboardEvent): boolean {
   return (
     (e.target instanceof HTMLElement && e.target.isContentEditable) ||
     closest(e.target, 'input, textarea, select') !== null ||
-    document.querySelector('[aria-modal="true"]') !== null
+    modalOpen()
   );
 }
 
