@@ -28,8 +28,9 @@ interface OutlineItem {
 /** Strip a label of our own export annotations and collapse whitespace. */
 function cleanLabel(text: string): string {
   return text
-    .replace(/\s*_\[[^\]]*\]_\s*$/, '') // trailing MECE note: _[segment · ME:… · CE:…]_
-    .replace(/\s+— [✓✗⊘] .*$/, '') // trailing status: — ✓ supported, High priority
+    .replace(/\s*_\[.*\]_\s*$/, '') // trailing MECE note: _[segment · ME:… · CE:…]_
+    .replace(/\s+— [✓✗⊘◆] .*$/, '') // trailing status: — ✓ supported, High priority
+    .replace(/\s+_\([-−]?\d.*\)_\s*$/, '') // trailing value: _(12 M DKK)_
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -61,7 +62,7 @@ function parseOutline(text: string): OutlineItem[] {
       // Skip what our own export says *about* a node: evidence ("- ✓ (strong) …")
       // and asides ("- _kill test: …_"). Facts and links are quoted, so they
       // aren't bullets here at all.
-      if (!label || /^[✓✗]\s/.test(label) || /^_.*_$/.test(label)) continue;
+      if (!label || /^[✓✗]\s/.test(label) || /^_(?!_).*_$/.test(label)) continue;
       const indent = Math.floor((bullet[1]?.length ?? 0) / INDENT_WIDTH);
       items.push({ depth: headingDepth + 1 + indent, label });
       continue;

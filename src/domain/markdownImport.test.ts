@@ -5,7 +5,7 @@ import { toMarkdown } from './export';
 import { createDoc, createEvidence } from './factory';
 import { addLink } from './links';
 import { graftCaptureOutline, markdownToDoc } from './markdownImport';
-import { addChild, addEvidence, childrenOf, setPriority, setStatus } from './tree';
+import { addChild, addEvidence, childrenOf, setNodeValue, setPriority, setStatus } from './tree';
 
 /** Labels of a node's children, in order. */
 function childLabels(doc: ReturnType<typeof markdownToDoc>, id: string): string[] {
@@ -73,6 +73,9 @@ describe('importing our own export', () => {
     doc = setPrediction(doc, a.childId, 'Load drops by half');
     doc = setStatus(doc, a.childId, 'supported');
     doc = setPriority(doc, a.childId, { impact: 'high', ease: 'low' });
+    doc = setNodeValue(doc, doc.rootId, { amount: 9, unit: 's' });
+    doc = setNodeValue(doc, a.childId, { amount: 1200.5, unit: 'ms (p95)' });
+    doc = setPriority(doc, b.childId, { impact: 'high', ease: 'high' });
     doc = addEvidence(doc, a.childId, createEvidence('Slow log', true));
     doc = addLink(doc, { id: 'l1', a: a.childId, b: b.childId, note: 'only together' });
 
@@ -83,6 +86,15 @@ describe('importing our own export', () => {
     expect(childLabels(back, db)).toEqual(['Missing index']);
     expect(Object.keys(back?.nodes ?? {})).toHaveLength(4);
   });
+});
+
+it("leaves a user's own brackets and dashes in the label", () => {
+  const doc = markdownToDoc('# Q\n- Cost (2024)\n- Growth — high priority\n- __Bold__', 1);
+  expect(childLabels(doc, doc?.rootId ?? '')).toEqual([
+    'Cost (2024)',
+    'Growth — high priority',
+    '__Bold__',
+  ]);
 });
 
 describe('graftCaptureOutline', () => {

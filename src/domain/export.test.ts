@@ -41,7 +41,7 @@ describe('toMarkdown', () => {
     doc = addEvidence(doc, childId, createEvidence('Backed by data', true, 'strong'));
 
     const md = toMarkdown(doc, en);
-    const value = en.exports.valueSuffix({ amount: 100, unit: 'M DKK' });
+    const value = ` _${en.exports.valueSuffix({ amount: 100, unit: 'M DKK' }).trim()}_`;
     const priority = en.exports.priorityTag({ level: en.enums.level.high });
     expect(md).toContain(`- Driver${value} — ✓ ${en.enums.status.supported}, ${priority}`);
     expect(md).toMatch(/_A note_/);
@@ -84,7 +84,7 @@ describe('toMarkdown', () => {
     doc = setNodeValue(doc, childId, { amount: 42 }); // no unit
     doc = addEvidence(doc, doc.rootId, createEvidence('Root-level proof', false, 'indicative'));
     const md = toMarkdown(doc, en);
-    expect(md).toContain(`- Count${en.exports.valueSuffix({ amount: 42 })}`); // unit-less suffix
+    expect(md).toContain(`- Count _${en.exports.valueSuffix({ amount: 42 }).trim()}_`); // unit-less suffix
     // contradicting evidence on the root
     expect(md).toContain(`- ✗ (${en.enums.evidenceStrength.indicative}) Root-level proof`);
   });

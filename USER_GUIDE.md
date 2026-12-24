@@ -582,7 +582,8 @@ formats:
   each node's value, hypothesis status, priority, MECE state, notes, and evidence,
   so a pasted outline holds the whole analysis. Facts and combined causes are
   quoted blocks, and kill tests, predictions and status history are in italics;
-  **Import outline** skips those, so the outline comes back as the same branches.
+  **Import outline** leaves all of that out, so the outline comes back as the same
+  branches.
 - **Save to a file** — **⋯ → Save** writes the full document to a `.json` file.
   In browsers that support it (Chrome, Edge), the first Save asks where to put
   the file and every later **Save** writes straight back to it; **Save As…**

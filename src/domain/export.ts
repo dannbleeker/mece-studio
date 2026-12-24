@@ -38,6 +38,18 @@ export function metaTag(node: IssueNode, m: EditorMessages): string {
 /** Free text that may span lines, folded onto one so it can't break the outline. */
 export const oneLine = (text: string): string => text.trim().replace(/\s*\n\s*/g, ' ');
 
+/**
+ * A node's value and status/priority as they follow its label in the outline.
+ * Marked so the importer can take them off again whatever the language: the value
+ * is in italics, and the rest opens with a glyph (a priority on its own has none,
+ * so it gets one here).
+ */
+function labelNotes(node: IssueNode, m: EditorMessages): string {
+  const value = node.value ? ` _${m.exports.valueSuffix(node.value).trim()}_` : '';
+  const meta = metaTag(node, m);
+  return value + (STATUS_GLYPH[node.status] ? meta : meta.replace('— ', '— ◆ '));
+}
+
 function detailNote(detail: string | undefined, indent: string): string {
   if (!detail || detail.trim() === '') return '';
   return `\n${indent}  _${oneLine(detail)}_`;
@@ -120,9 +132,8 @@ function nodeBlock(
   const node = doc.nodes[id];
   if (!node) return;
   const indent = '  '.repeat(depth);
-  const value = node.value ? m.exports.valueSuffix(node.value) : '';
   lines.push(
-    `${indent}- ${node.label || m.content.untitled}${value}${metaTag(node, m)}${meceNote(doc, id, m)}${detailNote(node.detail, indent)}`
+    `${indent}- ${node.label || m.content.untitled}${labelNotes(node, m)}${meceNote(doc, id, m)}${detailNote(node.detail, indent)}`
   );
   if (node.evidence.length > 0) lines.push(...evidenceLines(node.evidence, indent, m));
   lines.push(...historyLines(node, indent, m));
@@ -140,7 +151,7 @@ function nodeBlock(
 export function toMarkdown(doc: IssueTreeDoc, m: EditorMessages): string {
   const root = doc.nodes[doc.rootId];
   const lines: string[] = [
-    `# ${root?.label || doc.title}${root ? metaTag(root, m) : ''}${meceNote(doc, doc.rootId, m)}${detailNote(root?.detail, '')}`,
+    `# ${root?.label || doc.title || m.content.untitled}${root ? labelNotes(root, m) : ''}${meceNote(doc, doc.rootId, m)}${detailNote(root?.detail, '')}`,
     '',
   ];
   const facts = factsOf(doc);
