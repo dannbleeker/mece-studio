@@ -143,7 +143,7 @@ can see at a glance what still needs attention.</li>
 <ul>
 <li><strong>Your templates</strong> — any tree you&#39;ve banked with <strong>⋯ → Save as template…</strong>.
 Saving keeps the tree&#39;s <em>structure</em> — labels, splits, dimensions — and strips
-values, evidence, and status, so a diligence checklist or a standard tree opens
+values, evidence, status, facts, and combined causes, so a diligence checklist or a standard tree opens
 clean for the next engagement. Each of your templates can be deleted from its
 card.</li>
 <li><strong>Decomposition frameworks</strong> — one tile per split type (formula, segments, process,
@@ -341,7 +341,8 @@ one branch; expand brings it back. <strong>Collapse all / Expand all</strong> (t
 or unfold the whole tree at once.</p>
 <p><strong>Find on the canvas.</strong> The search box (top-left) rings every node whose label
 matches as you type and shows a match count. Press <kbd>Enter</kbd> to zoom to the
-matches — useful in a large tree.</p>
+matches — useful in a large tree. Matches inside a collapsed branch count too, and
+<kbd>Enter</kbd> unfolds it.</p>
 <p><strong>Screen readers.</strong> The canvas is a proper <strong>tree</strong> to assistive tech — each node
 is a <em>treeitem</em> that announces its depth, whether it&#39;s expanded or collapsed, and
 whether it&#39;s selected — so the structure keyboard navigation walks is spoken too.</p>
@@ -538,10 +539,13 @@ paste into Slack, a doc, or a slide without saving a file first.</li>
 <li><strong>Copy share link</strong> — packs the whole tree into a backend-free <code>#doc=</code> URL on
 your clipboard. Anyone opening the link gets the tree imported as a <strong>new</strong>
 tree in <em>their</em> library — nothing is uploaded anywhere; the document travels
-inside the link itself.</li>
+inside the link itself. A link that was cut short on the way says so instead of
+opening nothing.</li>
 <li><strong>Markdown</strong> — <strong>⋯ → Copy Markdown</strong> copies the tree as a structured outline:
 each node&#39;s value, hypothesis status, priority, MECE state, notes, and evidence,
-so a pasted outline holds the whole analysis.</li>
+so a pasted outline holds the whole analysis. Facts and combined causes are
+quoted blocks, and kill tests, predictions and status history are in italics;
+<strong>Import outline</strong> skips those, so the outline comes back as the same branches.</li>
 <li><strong>Save to a file</strong> — <strong>⋯ → Save</strong> writes the full document to a <code>.json</code> file.
 In browsers that support it (Chrome, Edge), the first Save asks where to put
 the file and every later <strong>Save</strong> writes straight back to it; <strong>Save As…</strong>
@@ -571,7 +575,7 @@ as a clean nested outline, carrying each node&#39;s <strong>hypothesis status, p
 band, value, and evidence</strong> — the same analysis the Markdown export holds, so
 nothing is silently dropped on paper. Click <strong>Print</strong> to print it (or save as
 PDF from your browser&#39;s print dialog); the app chrome is hidden so only the
-tree prints.</li>
+tree prints, over as many pages as it needs.</li>
 </ul>
 <h2>Undo, redo, and autosave</h2>
 <ul>

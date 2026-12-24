@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '@/i18n/locales/en';
+import { useStore } from '@/store';
 import { Toaster } from './Toaster';
 import { showToast, useToastStore } from './toastStore';
 
@@ -38,5 +39,14 @@ describe('Toaster', () => {
   it('mounts the offline live region, silent while online', () => {
     render(<Toaster />);
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('keeps saying that changes are not saved for as long as they are not', () => {
+    render(<Toaster />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    act(() => useStore.setState({ saveFailed: true }));
+    expect(screen.getByRole('alert').textContent).toBe(en.app.saveFailedNotice);
+    act(() => useStore.setState({ saveFailed: false }));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

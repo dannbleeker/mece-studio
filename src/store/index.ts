@@ -173,6 +173,9 @@ function initialState(): {
   return { doc, library, activeId: doc.id, openTabs: [doc.id], settings };
 }
 
+/** Store a tree, and remember whether the browser took it. */
+const persist = (doc: IssueTreeDoc) => ({ saveFailed: !saveDocById(doc) });
+
 /** Keep the active doc's library name in sync with its root question; persist on change. */
 function syncLibraryName(
   library: LibraryEntry[],
@@ -218,7 +221,7 @@ function activate(
   fallback: Library,
   remove: string[] = []
 ) {
-  saveDocById(doc);
+  const saved = persist(doc);
   const { docs } = updateLibrary(
     { activeId: doc.id, upsert: [entryFor(doc, settings)], remove },
     fallback
@@ -226,6 +229,7 @@ function activate(
   const openTabs = withTab(liveTabs(prevTabs, docs), doc.id);
   saveOpenTabs(openTabs);
   return {
+    ...saved,
     doc,
     library: docs,
     activeId: doc.id,
@@ -260,6 +264,11 @@ interface AppState {
   locateNonce: number;
   /** A pending canvas export the header has asked for; the canvas clears it once done. */
   exportRequest: ExportKind | null;
+  /**
+   * The browser refused the last write (storage full or blocked), so what is on
+   * screen exists nowhere else. Clears itself when a later write goes through.
+   */
+  saveFailed: boolean;
 
   select: (id: NodeId | null) => void;
   /** Add or remove a node from the multi-selection (⌘/Ctrl/Shift-click). */
@@ -392,8 +401,8 @@ export const useStore = create<AppState>((set, get) => {
       const transformed = transform(s.doc);
       if (transformed === s.doc) return s;
       const doc = recomputeMece({ ...transformed, updatedAt: Date.now() }, meceOptions(s.settings));
-      saveDocById(doc);
       return {
+        ...persist(doc),
         doc,
         library: syncLibraryName(s.library, doc, s.settings),
         past: [...s.past, s.doc].slice(-HISTORY_LIMIT),
@@ -421,6 +430,7 @@ export const useStore = create<AppState>((set, get) => {
     reviewOpen: false,
     locateNonce: 0,
     exportRequest: null,
+    saveFailed: false,
 
     select: (id) => set({ selectedId: id, selectedIds: id ? [id] : [] }),
     setSelectedIds: (ids) =>
@@ -449,8 +459,7 @@ export const useStore = create<AppState>((set, get) => {
         // Re-evaluate the active doc's MECE under the new options (tolerance / overlap).
         const doc = recomputeMece(s.doc, meceOptions(settings));
         // With no tree open, `doc` is a placeholder that nothing lists: don't store it.
-        if (s.activeId) saveDocById(doc);
-        return { settings, doc };
+        return { settings, doc, ...(s.activeId ? persist(doc) : {}) };
       }),
 
     newDoc: (question) =>
@@ -584,15 +593,21 @@ export const useStore = create<AppState>((set, get) => {
         const renamed = renameNodeOp(base, base.rootId, name);
         if (renamed === base) return s; // unchanged → no-op
         const doc = { ...renamed, updatedAt: Date.now() };
-        saveDocById(doc);
+        const saved = persist(doc);
         const { docs: library } = updateLibrary(
           { upsert: [{ id, name: docName(doc, cat(s.settings).content.untitledTree) }] },
           current(s)
         );
         // Reflect the rename in the live doc too if it's the one currently open.
         // It joins the history like any edit, or the next undo would silently revert it.
-        if (id !== s.activeId) return { library };
-        return { doc, library, past: [...s.past, s.doc].slice(-HISTORY_LIMIT), future: [] };
+        if (id !== s.activeId) return { library, ...saved };
+        return {
+          ...saved,
+          doc,
+          library,
+          past: [...s.past, s.doc].slice(-HISTORY_LIMIT),
+          future: [],
+        };
       }),
 
     duplicateDoc: (id) =>
@@ -611,12 +626,14 @@ export const useStore = create<AppState>((set, get) => {
             name: docName(cloned, cat(s.settings).content.untitledTree),
           })
         );
-        saveDocById(copy);
+        const saved = persist(copy);
+        // Listing a copy that was never stored would leave an entry that can't open.
+        if (saved.saveFailed) return saved;
         const { docs: library } = updateLibrary(
           { upsert: [entryFor(copy, s.settings)] },
           current(s)
         );
-        return { library };
+        return { library, ...saved };
       }),
 
     syncLibrary: () =>
@@ -796,12 +813,12 @@ export const useStore = create<AppState>((set, get) => {
         // change the restored doc would otherwise show badges the settings no
         // longer justify — until the next edit silently corrected them.
         const prev = recomputeMece(snapshot, meceOptions(s.settings));
-        saveDocById(prev);
         // Reconcile the selection against the restored doc — undoing a creation
         // must not leave selectedId/selectedIds pointing at a now-gone node.
         const selectedIds = s.selectedIds.filter((x) => prev.nodes[x]);
         const primaryOk = s.selectedId != null && prev.nodes[s.selectedId] !== undefined;
         return {
+          ...persist(prev),
           doc: prev,
           library: syncLibraryName(s.library, prev, s.settings),
           past: s.past.slice(0, -1),
@@ -816,10 +833,10 @@ export const useStore = create<AppState>((set, get) => {
         if (!snapshot) return s;
         // Same reasoning as undo: the snapshot predates the current settings.
         const next = recomputeMece(snapshot, meceOptions(s.settings));
-        saveDocById(next);
         const selectedIds = s.selectedIds.filter((x) => next.nodes[x]);
         const primaryOk = s.selectedId != null && next.nodes[s.selectedId] !== undefined;
         return {
+          ...persist(next),
           doc: next,
           library: syncLibraryName(s.library, next, s.settings),
           past: [...s.past, s.doc],

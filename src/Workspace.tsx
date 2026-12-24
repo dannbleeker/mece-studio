@@ -70,9 +70,8 @@ function IconBtn({
   );
 }
 
-/** The tree-editing surface: header actions + canvas + inspector. */
 /**
- * The editor shell. Exported wrapped in `EditorMessagesProvider` so the editor
+ * The tree-editing surface: header actions + canvas + inspector. Exported wrapped in `EditorMessagesProvider` so the editor
  * catalogue is imported as part of loading this (lazy) chunk rather than on the
  * cold-start path — see `i18n/locales/en-core.ts`.
  */

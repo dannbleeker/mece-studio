@@ -620,7 +620,9 @@ down the app's first load.
 - **Undo / redo** every change with <kbd>Ctrl/⌘+Z</kbd> and
   <kbd>Ctrl/⌘+Y</kbd> (or <kbd>Ctrl/⌘+Shift+Z</kbd>), or the header buttons.
 - **Autosave** — every change is saved to your browser's local storage
-  immediately. Close the tab and come back; your trees are still there.
+  immediately. Close the tab and come back; your trees are still there. If the
+  browser refuses (its storage is full or blocked), a notice says so until it
+  works again: use **⋯ → Save** to keep a copy in a file.
 
 ## Installing as an app (offline)
 

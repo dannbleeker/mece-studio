@@ -211,4 +211,7 @@ export const app = {
    * failure the user hits next is the connection rather than MECE Studio.
    */
   offlineNotice: 'Offline — everything still works, and your trees are saved on this device.',
+  /** Standing alert while the browser refuses to store the open tree. */
+  saveFailedNotice:
+    'Your changes are not being saved: this browser’s storage is full or blocked. Use ⋯ → Save to keep a copy in a file.',
 };

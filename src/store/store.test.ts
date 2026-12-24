@@ -632,6 +632,21 @@ describe('what the store writes, and what it leaves alone', () => {
     expect(localStorage.length).toBeLessThanOrEqual(before + 1);
   });
 
+  it('says when the browser refuses a write, until one goes through again', () => {
+    const real = localStorage.setItem;
+    localStorage.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    s().addChild(s().doc.rootId, 'Not stored');
+    expect(s().saveFailed).toBe(true);
+    const listed = s().library.length;
+    s().duplicateDoc(s().activeId);
+    expect(s().library).toHaveLength(listed); // no entry for a copy that doesn't exist
+    localStorage.setItem = real;
+    s().addChild(s().doc.rootId, 'Stored');
+    expect(s().saveFailed).toBe(false);
+  });
+
   it('puts a rename of the open tree on the undo stack', () => {
     const original = docName(s().doc, '');
     s().addChild(s().doc.rootId, 'A');
