@@ -30,6 +30,44 @@ function localeManifests(): Plugin {
   };
 }
 
+/**
+ * A content security policy for the app page, as a `<meta>` because GitHub Pages
+ * can't send headers. The app opens trees that other people made and keeps the
+ * user's own in localStorage, so if markup from a file ever reached the DOM, this
+ * is what stops it running or phoning home. Build only: the dev server needs
+ * inline scripts for hot reload.
+ *
+ * - `style-src 'unsafe-inline'`: React Flow positions everything with inline styles.
+ * - `img-src` / `connect-src` with `data:` and `blob:`: the image, PDF and PPTX
+ *   exporters draw the canvas through data URLs.
+ */
+function contentSecurityPolicy(): Plugin {
+  const policy = [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' data: blob:",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
+  return {
+    name: 'mece-content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        // First, so nothing in the head loads before the policy applies.
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 export default defineConfig({
   // base stays '/' — the app is served at the root of a custom subdomain
   // (mece-studio.struktureretsundfornuft.dk), not a project sub-path.
@@ -37,6 +75,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     localeManifests(),
+    contentSecurityPolicy(),
     VitePWA({
       // 'prompt' = surface a "new version" toast rather than force-reload.
       registerType: 'prompt',
