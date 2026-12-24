@@ -56,4 +56,9 @@ describe('rollUpValue', () => {
     const doc = createDoc('Leaf', 0);
     expect(rollUpValue(doc, doc.rootId)).toBeUndefined();
   });
+
+  it('does not write floating-point noise into the value', () => {
+    const doc = formulaParent([0.1, 0.2]);
+    expect(rollUpValue(doc, doc.rootId)).toBe(0.3);
+  });
 });
