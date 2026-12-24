@@ -5,11 +5,11 @@
 // SVG. Generate-once — not in the gate; re-run by hand if the brand mark changes.
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { chromium } from '@playwright/test';
-
 // Browsers are installed project-local (under C:\devtools, AppLocker-allowed) — same
-// as scripts/e2e.mjs + the rebuild-book workflow.
+// as scripts/e2e.mjs + the rebuild-book workflow. Playwright reads this while it
+// loads, so it has to be set before the import, which a static one can't do.
 process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
+const { chromium } = await import('@playwright/test');
 
 // The favicon glyph (viewBox 0 0 32) scaled ×16 to 512, on a full-bleed brand square.
 const iconSvg = (

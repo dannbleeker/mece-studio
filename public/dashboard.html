@@ -154,12 +154,12 @@
         chore: ['chore', 'bump', 'update', 'upgrade', 'pin', 'remove', 'prune', 'drop', 'delete'],
         perf: ['perf', 'optimize', 'optimise', 'speed'],
       };
-      const WORD2TYPE = {};
+      const WORD2TYPE = Object.create(null);
       for (const t in VERB) for (const w of VERB[t]) WORD2TYPE[w] = t;
       function commitType(msg) {
         const first = (msg || '').split('\n')[0].replace(/^﻿/, '');
         const conv = first.match(/^([a-z]+)(?:\(|!|:)/i);
-        if (conv && TYPES[conv[1].toLowerCase()]) return conv[1].toLowerCase();
+        if (conv && Object.hasOwn(TYPES, conv[1].toLowerCase())) return conv[1].toLowerCase();
         const w = (first.match(/^([a-zA-Z]+)/) || [])[1];
         return (w && WORD2TYPE[w.toLowerCase()]) || 'other';
       }
@@ -200,9 +200,9 @@
 
         // commits per day (30 buckets)
         const days = [];
-        for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); days.push({ key: d.toISOString().slice(0, 10), label: `${d.getMonth() + 1}/${d.getDate()}`, v: 0 }); }
+        for (let i = 29; i >= 0; i--) { const key = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push({ key, label: `${+key.slice(5, 7)}/${+key.slice(8)}`, v: 0 }); }
         const dayIx = Object.fromEntries(days.map((d, i) => [d.key, i]));
-        const types = {}, authors = {}, dow = [0, 0, 0, 0, 0, 0, 0], hod = new Array(24).fill(0);
+        const types = Object.create(null), authors = Object.create(null), dow = [0, 0, 0, 0, 0, 0, 0], hod = new Array(24).fill(0);
         for (const c of commits) {
           const dt = new Date(c.commit.author.date);
           const k = dt.toISOString().slice(0, 10);

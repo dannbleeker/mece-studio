@@ -85,7 +85,7 @@ for (const p of PAGES) {
 // dialog. Skipped until `pnpm book` has produced them.
 //
 // They are deliberately NOT precached: `globPatterns` excludes pdf/epub, so the
-// install-time precache stays at ~0.59 MiB. Workbox precaching is all-or-nothing
+// install-time precache stays at ~1.9 MiB. Workbox precaching is all-or-nothing
 // — one failed request rejects the whole install and the worker never activates,
 // leaving the origin with no cache at all — so a multi-MiB artifact on the
 // install-critical path buys offline reading at the cost of the app opening
