@@ -63,6 +63,7 @@ describe('combined-cause links', () => {
         { id: 'dup', a: net, b: db },
         { id: 'gone', a: db, b: 'deleted' },
         { id: 'self', a: db, b: db },
+        { id: 'root', a: doc.rootId, b: db },
         { a: db, b: net },
         'junk',
       ],
