@@ -45,6 +45,6 @@ export async function saveTreePdf(
       pdf.text(header.subtitle, 20, 52 + extra, { maxWidth });
     }
   }
-  pdf.addImage(image.dataUrl, 'PNG', 0, bandH, image.width, image.height);
+  pdf.addImage(image.dataUrl, 'PNG', 0, bandH, image.width, image.height, undefined, 'FAST');
   pdf.save(fileName);
 }
