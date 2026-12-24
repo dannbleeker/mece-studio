@@ -2,10 +2,10 @@
 // its current status. Pure readers over optional, additive fields.
 //
 // Every field read here can arrive from a file someone else wrote (open, import,
-// share link, template), and `coerceDoc` only checks the tree's shape, not each
-// optional field. So nothing outside this module reads `url`, `date` or
-// `statusLog` directly: these readers are the one place a malformed or hostile
-// value is turned into "absent".
+// share link, template). `sanitizeDoc` settles their types on the way in, but
+// not their meaning: a `url` is still any string. So nothing outside this module
+// reads `url`, `date` or `statusLog` directly: these readers are the one place a
+// malformed or hostile value is turned into "absent".
 import type { EvidenceItem, IssueNode, NodeStatus, StatusChange } from './types';
 
 const NODE_STATUSES: ReadonlySet<string> = new Set<NodeStatus>([
@@ -58,12 +58,19 @@ export function dayToTime(day: string): number {
   return Date.UTC(y as number, (mo as number) - 1, d as number);
 }
 
+/** The furthest a `Date` reaches either side of 1970; beyond it, formatting throws. */
+const MAX_TIME = 8.64e15;
+
+/** An epoch-ms moment that can safely be turned into a date. */
+export function isTimestamp(v: unknown): v is number {
+  return typeof v === 'number' && Math.abs(v) <= MAX_TIME;
+}
+
 function isStatusChange(v: unknown): v is StatusChange {
   if (typeof v !== 'object' || v === null) return false;
   const c = v as Record<string, unknown>;
   return (
-    typeof c.at === 'number' &&
-    Number.isFinite(c.at) &&
+    isTimestamp(c.at) &&
     typeof c.from === 'string' &&
     NODE_STATUSES.has(c.from) &&
     typeof c.to === 'string' &&

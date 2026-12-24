@@ -177,6 +177,22 @@ describe('storage', () => {
     expect(ws?.library.activeId).toBe(b.id);
   });
 
+  it('drops an unreadable library entry without losing the others', () => {
+    const doc = createDoc('Q', 1);
+    saveDocById(doc);
+    localStorage.setItem(
+      'mece-studio:library:v1',
+      JSON.stringify({ activeId: doc.id, docs: [null, { id: 3 }, { id: doc.id, name: 'Q' }] })
+    );
+    expect(loadWorkspace('Untitled tree')?.library.docs).toEqual([{ id: doc.id, name: 'Q' }]);
+  });
+
+  it('loads a blob under the id it is listed by', () => {
+    const doc = createDoc('Q', 1);
+    localStorage.setItem('mece-studio:doc:listed', JSON.stringify(doc));
+    expect(loadDocById('listed')?.id).toBe('listed');
+  });
+
   it('rejects a document whose root node is missing', () => {
     const doc = createDoc('Q', 1);
     const broken = JSON.stringify({ ...doc, nodes: {} }); // rootId no longer a node key

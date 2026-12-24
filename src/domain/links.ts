@@ -25,7 +25,7 @@ export function linksOf(doc: Pick<IssueTreeDoc, 'links' | 'nodes'>): CauseLink[]
     if (typeof v !== 'object' || v === null) continue;
     const l = v as Record<string, unknown>;
     if (typeof l.id !== 'string' || typeof l.a !== 'string' || typeof l.b !== 'string') continue;
-    if (l.a === l.b || !doc.nodes[l.a as NodeId] || !doc.nodes[l.b as NodeId]) continue;
+    if (l.a === l.b || !Object.hasOwn(doc.nodes, l.a) || !Object.hasOwn(doc.nodes, l.b)) continue;
     const key = pairKey(l.a, l.b);
     if (seen.has(key)) continue;
     seen.add(key);
