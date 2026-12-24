@@ -67,7 +67,7 @@ EPUB), third-party notices, and the source code — plus **Check for updates**.
 
 **Start from an example.** New to issue trees? On the Start page, open the
 **Templates** section (or the example cards on the Start view) to load a ready-made
-tree and learn by poking at a real one. There are three: a value-driver tree
+tree and learn by poking at a real one. Three good ones to start with: a value-driver tree
 (*operating profit*, whose formula branches provably reconcile), an issue tree
 (*customer churn*, segmented with an "Other" bucket and carrying hypotheses and
 evidence), and a decision frame (*subscription launch*, built on a provably-MECE
