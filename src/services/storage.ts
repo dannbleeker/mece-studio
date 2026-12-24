@@ -308,7 +308,7 @@ export function saveSettings(settings: Settings): void {
 /** The ids of the trees the user had open in tabs (empty/absent on first run). */
 export function loadOpenTabs(): string[] {
   const raw = readJson<unknown[]>(OPEN_TABS_KEY, Array.isArray);
-  return raw ? raw.filter((id): id is string => typeof id === 'string') : [];
+  return raw ? [...new Set(raw.filter((id): id is string => typeof id === 'string'))] : [];
 }
 
 export function saveOpenTabs(ids: string[]): void {
@@ -334,10 +334,13 @@ function isTemplateShape(v: unknown): v is { id: string; name: string; doc: unkn
  * empty; the first real `SCHEMA_VERSION` bump would have loaded every saved
  * template at the old schema and treated it as current. A template that can't be
  * coerced is dropped rather than surfaced as a broken tile.
+ *
+ * `fallback` is the answer when nothing readable is stored: a window without
+ * storage passes its in-memory list, so it still behaves.
  */
-export function loadUserTemplates(): UserTemplate[] {
+export function loadUserTemplates(fallback: UserTemplate[] = []): UserTemplate[] {
   const raw = readJson<unknown[]>(USER_TEMPLATES_KEY, Array.isArray);
-  if (!raw) return [];
+  if (!raw) return fallback;
   const out: UserTemplate[] = [];
   for (const entry of raw) {
     if (!isTemplateShape(entry)) continue;

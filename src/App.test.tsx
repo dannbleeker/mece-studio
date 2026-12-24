@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useToastStore } from '@/components/toast/toastStore';
+import { createDoc } from '@/domain/factory';
 import { childrenOf } from '@/domain/tree';
 import type { NodeId } from '@/domain/types';
 import { en } from '@/i18n/locales/en';
@@ -10,7 +12,7 @@ import { App } from './App';
 import { Workspace } from './Workspace';
 
 vi.mock('@/services/download', () => ({
-  copyToClipboard: vi.fn(),
+  copyToClipboard: vi.fn(async () => true),
   downloadText: vi.fn(),
   downloadDataUrl: vi.fn(),
 }));
@@ -53,6 +55,31 @@ function stubOpenPicker(file: File) {
   );
   vi.stubGlobal('showSaveFilePicker', vi.fn());
 }
+
+describe('share links', () => {
+  const link = (text: string) => `#doc=${encodeURIComponent(btoa(text))}`;
+  afterEach(() => {
+    window.location.hash = '';
+    useToastStore.setState({ toasts: [] });
+  });
+
+  it('opens a link pasted into a tab that already runs the app', () => {
+    render(<App />);
+    expect(s().view).toBe('start');
+    window.location.hash = link(JSON.stringify(createDoc('Shared tree', 0)));
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(s().doc.nodes[s().doc.rootId]?.label).toBe('Shared tree');
+    expect(window.location.hash).toBe('');
+  });
+
+  it('says so when a link is damaged, instead of silently landing on Start', () => {
+    const before = s().library.length;
+    window.location.hash = '#doc=cut%';
+    render(<App />);
+    expect(useToastStore.getState().toasts.map((t) => t.message)).toEqual([en.start.badShareLink]);
+    expect(s().library).toHaveLength(before);
+  });
+});
 
 describe('App routing', () => {
   it('lands on the Start page (not the canvas) by default', () => {

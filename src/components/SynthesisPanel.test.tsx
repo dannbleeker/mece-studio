@@ -9,7 +9,7 @@ import { useStore } from '@/store';
 import { SynthesisPanel } from './SynthesisPanel';
 
 vi.mock('@/services/download', () => ({
-  copyToClipboard: vi.fn(),
+  copyToClipboard: vi.fn(async () => true),
   downloadText: vi.fn(),
   downloadDataUrl: vi.fn(),
 }));

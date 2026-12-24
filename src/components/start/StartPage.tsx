@@ -7,6 +7,7 @@ import { buildFrameworkTree, type FrameworkTemplate } from '@/domain/frameworks'
 import { meceSummary } from '@/domain/meceStatus';
 import type { DecompositionType } from '@/domain/types';
 import { useLocale, useMessages } from '@/i18n/useMessages';
+import { clearFileHandle } from '@/services/fileHandles';
 import { docName, type UserTemplate } from '@/services/storage';
 import { useStore } from '@/store';
 import { relativeTime, treeKind } from './format';
@@ -344,6 +345,7 @@ export function StartPage() {
           confirmLabel={m.start.deleteDialogTitle}
           destructive
           onConfirm={() => {
+            void clearFileHandle(deletingId);
             deleteDoc(deletingId);
             setView('start'); // stay on Start even if the deleted tree was the active one
           }}

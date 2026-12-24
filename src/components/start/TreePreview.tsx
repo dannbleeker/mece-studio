@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { toFlow } from '@/components/canvas/projection';
+import { LINK_EDGE_PREFIX, toFlow } from '@/components/canvas/projection';
 import { NODE_HEIGHT, NODE_WIDTH } from '@/domain/constants';
 import type { IssueTreeDoc, NodeStatus } from '@/domain/types';
 
@@ -17,7 +17,11 @@ const STATUS_STRIPE: Record<NodeStatus, string | null> = {
  * omitted: at thumbnail scale the shape reads, the text wouldn't.
  */
 export function TreePreview({ doc }: { doc: IssueTreeDoc }) {
-  const { nodes, edges } = useMemo(() => toFlow(doc), [doc]);
+  const { nodes, edges } = useMemo(() => {
+    const flow = toFlow(doc);
+    // Combined-cause overlays aren't branches; drawn here they'd bend the shape.
+    return { ...flow, edges: flow.edges.filter((e) => !e.id.startsWith(LINK_EDGE_PREFIX)) };
+  }, [doc]);
 
   const box = useMemo(() => {
     if (nodes.length === 0) return null;

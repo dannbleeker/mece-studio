@@ -8,15 +8,15 @@ describe('copyToClipboard', () => {
   it('writes the text to the clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
-    await copyToClipboard('hello');
+    expect(await copyToClipboard('hello')).toBe(true);
     expect(writeText).toHaveBeenCalledWith('hello');
   });
 
-  it('swallows clipboard errors (blocked context)', async () => {
+  it('reports a blocked clipboard instead of throwing', async () => {
     vi.stubGlobal('navigator', {
       clipboard: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) },
     });
-    await expect(copyToClipboard('x')).resolves.toBeUndefined();
+    await expect(copyToClipboard('x')).resolves.toBe(false);
   });
 });
 

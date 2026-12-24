@@ -1,9 +1,14 @@
-/** Copy text to the clipboard (no-op if the clipboard API is unavailable). */
-export async function copyToClipboard(text: string): Promise<void> {
+/**
+ * Copy text to the clipboard. Returns false when it didn't happen (insecure
+ * context, denied permission), which the caller must show: nothing else tells
+ * the user that their next paste is something older.
+ */
+export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
-    // Clipboard may be blocked (insecure context / permissions) — non-fatal.
+    return false;
   }
 }
 

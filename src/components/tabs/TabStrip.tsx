@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
+import { recomputeMece } from '@/domain/mece';
 import { type MeceSummary, meceSummary } from '@/domain/meceStatus';
+import { meceOptions } from '@/domain/settings';
 import { useEditorMessages } from '@/i18n/useEditorMessages';
 import { loadDocById } from '@/services/storage';
 import { useStore } from '@/store';
@@ -31,6 +33,7 @@ export function TabStrip() {
   const activeId = useStore((s) => s.activeId);
   const library = useStore((s) => s.library);
   const doc = useStore((s) => s.doc);
+  const settings = useStore((s) => s.settings);
   const switchDoc = useStore((s) => s.switchDoc);
   const closeTab = useStore((s) => s.closeTab);
   const newDoc = useStore((s) => s.newDoc);
@@ -39,11 +42,16 @@ export function TabStrip() {
   const health = useMemo(() => {
     const map: Record<string, MeceSummary> = {};
     for (const id of openTabs) {
-      const d = id === activeId ? doc : loadDocById(id);
-      if (d) map[id] = meceSummary(d);
+      if (id === activeId) {
+        map[id] = meceSummary(doc);
+        continue;
+      }
+      // Stored results date from the settings in force when that tree was last open.
+      const stored = loadDocById(id);
+      if (stored) map[id] = meceSummary(recomputeMece(stored, meceOptions(settings)));
     }
     return map;
-  }, [openTabs, activeId, doc]);
+  }, [openTabs, activeId, doc, settings]);
 
   if (openTabs.length <= 1) return null;
 
@@ -91,7 +99,7 @@ export function TabStrip() {
               type="button"
               onClick={() => closeTab(id)}
               aria-label={m.app.closeTab({ name })}
-              className="rounded px-1 text-neutral-400 opacity-0 transition hover:bg-neutral-200 hover:text-neutral-700 group-hover:opacity-100"
+              className="rounded px-1 text-neutral-400 opacity-0 transition hover:bg-neutral-200 hover:text-neutral-700 focus-visible:opacity-100 group-hover:opacity-100"
             >
               ✕
             </button>

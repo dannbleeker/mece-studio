@@ -1,8 +1,8 @@
+import { useCopy } from '@/components/useCopy';
 import { critiquePrompt } from '@/domain/aiPrompts';
 import { synthesise } from '@/domain/synthesis';
 import { formatSynthesis, type SynthLine } from '@/domain/synthesisFormat';
 import { useEditorMessages } from '@/i18n/useEditorMessages';
-import { copyToClipboard } from '@/services/download';
 import { useStore } from '@/store';
 
 const BTN = 'rounded-md px-2.5 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100';
@@ -66,6 +66,7 @@ function Line({ line }: { line: SynthLine }) {
 
 export function SynthesisPanel({ onClose }: { onClose: () => void }) {
   const m = useEditorMessages();
+  const copy = useCopy();
   const doc = useStore((s) => s.doc);
   const md = synthesise(doc, m);
   const lines = formatSynthesis(md, m);
@@ -75,14 +76,14 @@ export function SynthesisPanel({ onClose }: { onClose: () => void }) {
       <div className="flex shrink-0 items-center justify-between border-neutral-200 border-b px-4 py-2.5">
         <span className="font-semibold text-[#3f6fb0] text-sm">{m.synthesis.title}</span>
         <div className="flex gap-1">
-          <button type="button" className={BTN} onClick={() => void copyToClipboard(md)}>
+          <button type="button" className={BTN} onClick={() => copy(md)}>
             {m.synthesis.copy}
           </button>
           <button
             type="button"
             className={BTN}
             title={m.synthesis.critiqueTitle}
-            onClick={() => void copyToClipboard(critiquePrompt(doc, m))}
+            onClick={() => copy(critiquePrompt(doc, m))}
           >
             {m.synthesis.critique}
           </button>

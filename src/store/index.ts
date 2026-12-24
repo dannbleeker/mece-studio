@@ -30,6 +30,7 @@ import {
   removeNode as removeNodeOp,
   removeNodes as removeNodesOp,
   renameNode as renameNodeOp,
+  revealNodes as revealNodesOp,
   setAllCollapsed as setAllCollapsedOp,
   setAnswer as setAnswerOp,
   setDecomposition as setDecompositionOp,
@@ -267,8 +268,10 @@ interface AppState {
   setSelectedIds: (ids: NodeId[]) => void;
   setView: (view: AppView) => void;
   setReviewOpen: (open: boolean) => void;
-  /** Select a node and ask the canvas to centre it (used by the review dock). */
+  /** Select a node and ask the canvas to centre it, unfolding the branch it sits in. */
   locate: (id: NodeId) => void;
+  /** Unfold whatever hides these nodes. */
+  reveal: (ids: readonly NodeId[]) => void;
   /** Ask the canvas to export the tree (header → canvas); pass null to clear. */
   requestExport: (kind: ExportKind | null) => void;
   setSettings: (patch: Partial<Settings>) => void;
@@ -433,8 +436,11 @@ export const useStore = create<AppState>((set, get) => {
       }),
     setView: (view) => set({ view }),
     setReviewOpen: (open) => set({ reviewOpen: open }),
-    locate: (id) =>
-      set((s) => ({ selectedId: id, selectedIds: [id], locateNonce: s.locateNonce + 1 })),
+    locate: (id) => {
+      apply((doc) => revealNodesOp(doc, [id]));
+      set((s) => ({ selectedId: id, selectedIds: [id], locateNonce: s.locateNonce + 1 }));
+    },
+    reveal: (ids) => apply((doc) => revealNodesOp(doc, ids)),
     requestExport: (kind) => set({ exportRequest: kind }),
     setSettings: (patch) =>
       set((s) => {
@@ -442,7 +448,8 @@ export const useStore = create<AppState>((set, get) => {
         saveSettings(settings);
         // Re-evaluate the active doc's MECE under the new options (tolerance / overlap).
         const doc = recomputeMece(s.doc, meceOptions(settings));
-        saveDocById(doc);
+        // With no tree open, `doc` is a placeholder that nothing lists: don't store it.
+        if (s.activeId) saveDocById(doc);
         return { settings, doc };
       }),
 
@@ -454,7 +461,13 @@ export const useStore = create<AppState>((set, get) => {
 
     switchDoc: (id) =>
       set((s) => {
-        if (id === s.activeId) return s;
+        if (id === s.activeId) {
+          // Reopening the tree whose tab was closed last: it needs its tab back.
+          const openTabs = withTab(s.openTabs, id);
+          if (openTabs === s.openTabs) return s;
+          saveOpenTabs(openTabs);
+          return { openTabs };
+        }
         const target = loadDocById(id);
         if (!target) return s;
         return activate(
@@ -475,10 +488,14 @@ export const useStore = create<AppState>((set, get) => {
         // Closing the active tab: open a neighbour, or fall back to Start when
         // none remain (the tree still lives in the library, just no open tab).
         if (tabs.length === 0) return { openTabs: tabs, view: 'start' as const };
-        const closedAt = s.openTabs.indexOf(id);
-        const nextId = tabs[Math.min(closedAt, tabs.length - 1)] ?? '';
-        const target = loadDocById(nextId);
-        if (!target) return { openTabs: tabs };
+        const closedAt = Math.min(s.openTabs.indexOf(id), tabs.length - 1);
+        const byDistance = [...tabs.slice(closedAt), ...tabs.slice(0, closedAt).reverse()];
+        let target: IssueTreeDoc | null = null;
+        for (const nextId of byDistance) {
+          target ??= loadDocById(nextId);
+        }
+        // No neighbour can be read back: Start, not the canvas of a closed tab.
+        if (!target) return { openTabs: tabs, view: 'start' as const };
         return activate(
           recomputeMece(target, meceOptions(s.settings)),
           s.settings,
@@ -573,7 +590,9 @@ export const useStore = create<AppState>((set, get) => {
           current(s)
         );
         // Reflect the rename in the live doc too if it's the one currently open.
-        return id === s.activeId ? { doc, library } : { library };
+        // It joins the history like any edit, or the next undo would silently revert it.
+        if (id !== s.activeId) return { library };
+        return { doc, library, past: [...s.past, s.doc].slice(-HISTORY_LIMIT), future: [] };
       }),
 
     duplicateDoc: (id) =>
@@ -622,13 +641,15 @@ export const useStore = create<AppState>((set, get) => {
           name: name.trim() || docName(s.doc, cat(s.settings).content.untitledTree),
           doc: templateFromDoc(s.doc),
         };
-        const userTemplates = [...s.userTemplates, template];
+        // Built on the list as stored, not this window's copy: another window may
+        // have saved a template since, and writing over it would lose that one.
+        const userTemplates = [...loadUserTemplates(s.userTemplates), template];
         saveUserTemplates(userTemplates);
         return { userTemplates };
       }),
     deleteTemplate: (id) =>
       set((s) => {
-        const userTemplates = s.userTemplates.filter((t) => t.id !== id);
+        const userTemplates = loadUserTemplates(s.userTemplates).filter((t) => t.id !== id);
         saveUserTemplates(userTemplates);
         return { userTemplates };
       }),
@@ -636,8 +657,15 @@ export const useStore = create<AppState>((set, get) => {
     openDoc: (incoming) =>
       set((s) => {
         // Import as a NEW document (fresh id) so it can't clobber an existing one.
+        // An example or a template carries no date of its own; a file keeps its own.
+        const now = Date.now();
         const doc = recomputeMece(
-          { ...incoming, id: nanoid() as DocId, updatedAt: Date.now() },
+          {
+            ...incoming,
+            id: nanoid() as DocId,
+            createdAt: incoming.createdAt || now,
+            updatedAt: now,
+          },
           meceOptions(s.settings)
         );
         return activate(doc, s.settings, s.openTabs, current(s));

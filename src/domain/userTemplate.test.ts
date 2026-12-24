@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { addFact } from './diagnosis';
 import { createDoc } from './factory';
+import { addLink } from './links';
+import { recomputeMece } from './mece';
 import {
   addChild,
   setNodeValue,
@@ -9,7 +12,9 @@ import {
   setSplitSummary,
   setStatus,
   setTreeMode,
+  splitOf,
 } from './tree';
+import { freshMece } from './types/split';
 import { templateFromDoc } from './userTemplate';
 
 describe('templateFromDoc', () => {
@@ -48,5 +53,19 @@ describe('templateFromDoc', () => {
     expect(template.mode).toBe('how'); // structural — kept
     expect(split?.summary).toBeUndefined(); // instance data — stripped
     expect(template.problemBrief).toBeUndefined();
+  });
+
+  it('carries no facts, combined causes, dates or cached findings', () => {
+    let doc = createDoc('Q', 5);
+    const a = addChild(doc, doc.rootId, 'Client A revenue');
+    const b = addChild(a.doc, doc.rootId, 'Client A revenue');
+    doc = addFact(b.doc, { id: 'f1', dimension: 'where', is: 'Client A' });
+    doc = addLink(doc, { id: 'l1', a: a.childId, b: b.childId, note: 'private note' });
+    doc = recomputeMece(doc);
+    const template = templateFromDoc(doc);
+    expect(template.facts).toBeUndefined();
+    expect(template.links).toBeUndefined();
+    expect([template.createdAt, template.updatedAt]).toEqual([0, 0]);
+    expect(splitOf(template, template.rootId)?.mece).toEqual(freshMece());
   });
 });

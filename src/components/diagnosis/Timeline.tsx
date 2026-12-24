@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { useCopy } from '@/components/useCopy';
 import { dayToTime } from '@/domain/provenance';
 import { changesMarkdown, eventsSince, timelineEvents } from '@/domain/timeline';
 import { useEditorMessages } from '@/i18n/useEditorMessages';
-import { copyToClipboard } from '@/services/download';
 import { useStore } from '@/store';
 
 /** A valid `YYYY-MM-DD` from the date input, as epoch ms; `null` for empty or junk. */
@@ -20,6 +20,7 @@ function sinceTime(value: string): number | null {
  */
 export function Timeline({ onClose }: { onClose: () => void }) {
   const m = useEditorMessages();
+  const copy = useCopy();
   const doc = useStore((s) => s.doc);
   const locate = useStore((s) => s.locate);
   const [since, setSince] = useState('');
@@ -48,7 +49,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           disabled={update === ''}
-          onClick={() => void copyToClipboard(update)}
+          onClick={() => copy(update)}
           className="ml-auto rounded-md border border-neutral-300 px-2.5 py-1 font-medium text-[12px] text-neutral-700 hover:bg-neutral-50 disabled:opacity-40"
         >
           {m.brief.timelineCopy}
