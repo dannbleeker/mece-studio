@@ -8,6 +8,10 @@ describe('oneLine', () => {
     expect(oneLine(' \n ')).toBe('');
   });
 
+  it('drops control characters, which XML exports cannot hold', () => {
+    expect(oneLine('Sales\u000bdown\u0001')).toBe('Sales down');
+  });
+
   it('stays fast on a long run of spaces', () => {
     const text = `a${' '.repeat(300_000)}b`;
     const start = performance.now();

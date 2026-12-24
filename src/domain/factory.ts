@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { oneLine } from './text';
 import type {
   DecompositionType,
   DocId,
@@ -18,7 +19,7 @@ import { freshMece } from './types/split';
 export function createNode(label: string): IssueNode {
   return {
     id: nanoid() as NodeId,
-    label,
+    label: oneLine(label),
     status: 'open',
     evidence: [],
   };

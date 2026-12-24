@@ -35,6 +35,19 @@ describe('sanitizeDoc', () => {
     expect(clean.nodes[doc.rootId].tags).toEqual(['t']);
   });
 
+  it('keeps one-line fields on one line', () => {
+    const doc = raw(sample());
+    doc.nodes[doc.rootId].label = 'Why\u000bnow?';
+    doc.nodes[doc.rootId].value = { amount: 1, unit: 'M\nDKK' };
+    (Object.values(doc.splits)[0] as Loose).dimension = 'by\nregion';
+    doc.facts = [{ id: 'f', dimension: 'what', is: 'EU\nonly' }];
+    const clean = sanitizeDoc(doc) as Loose;
+    expect(clean.nodes[doc.rootId].label).toBe('Why now?');
+    expect(clean.nodes[doc.rootId].value.unit).toBe('M DKK');
+    expect((Object.values(clean.splits)[0] as Loose).dimension).toBe('by region');
+    expect(clean.facts[0].is).toBe('EU only');
+  });
+
   it('repairs a node whose fields are missing or mistyped', () => {
     const doc = raw(sample());
     doc.nodes[doc.rootId] = {

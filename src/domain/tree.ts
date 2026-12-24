@@ -189,7 +189,7 @@ export function setOperator(
 export function setDimension(doc: IssueTreeDoc, parentId: NodeId, dimension: string): IssueTreeDoc {
   const split = splitOf(doc, parentId);
   if (!split) return doc;
-  const trimmed = dimension.trim();
+  const trimmed = oneLine(dimension);
   if (trimmed === (split.dimension ?? '')) return doc;
   const next = { ...split };
   if (trimmed === '') delete next.dimension;

@@ -64,6 +64,10 @@ function withFields(raw: Raw, fields: Raw): Raw {
 
 const textOrNone = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
+/** A field shown on one line. */
+const lineOrNone = (v: unknown): string | undefined =>
+  typeof v === 'string' ? oneLine(v) || undefined : undefined;
+
 function cleanEvidence(v: unknown, index: number): EvidenceItem | null {
   if (!isObject(v) || typeof v.summary !== 'string') return null;
   return withFields(v, {
@@ -110,7 +114,7 @@ function cleanNode(id: string, raw: Raw): IssueNode {
     status: oneOf(['open', 'supported', 'refuted', 'parked'], raw.status) ?? 'open',
     priority: impact && ease ? { impact, ease } : undefined,
     evidence: cleanEvidenceList(raw.evidence),
-    value: value && hasAmount ? withFields(value, { unit: textOrNone(value.unit) }) : undefined,
+    value: value && hasAmount ? withFields(value, { unit: lineOrNone(value.unit) }) : undefined,
     collapsed: typeof raw.collapsed === 'boolean' ? raw.collapsed : undefined,
     statusLog: log.length > 0 ? log : undefined,
     killTest: textOrNone(raw.killTest),
@@ -135,7 +139,7 @@ function cleanSplit(id: string, raw: Raw, childIds: NodeId[]): Split {
     childIds,
     decomposition: oneOf(DECOMPOSITION_TYPES, raw.decomposition) ?? 'freeform',
     operator: oneOf(['sum', 'product', 'difference'], raw.operator),
-    dimension: textOrNone(raw.dimension),
+    dimension: lineOrNone(raw.dimension),
     logic: oneOf(['inductive', 'deductive'], raw.logic),
     order: oneOf(['importance', 'time', 'structure'], raw.order),
     summary: textOrNone(raw.summary),

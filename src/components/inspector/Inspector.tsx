@@ -7,6 +7,7 @@ import { DECOMPOSITION_TYPES } from '@/domain/constants';
 import { priorityBand } from '@/domain/priority';
 import { rollUpValue } from '@/domain/rollup';
 import { sensitivity } from '@/domain/sensitivity';
+import { oneLine } from '@/domain/text';
 import { splitOf } from '@/domain/tree';
 import type {
   CheckResult,
@@ -742,7 +743,7 @@ export function Inspector() {
                   const cleared = raw === '' || Number.isNaN(amount);
                   setAmount(selectedId, cleared ? undefined : amount);
                   // A unit typed first had no amount to attach to; attach it now.
-                  const unit = unitRef.current?.value.trim();
+                  const unit = oneLine(unitRef.current?.value ?? '');
                   if (!cleared && unit && !node.value?.unit) setUnit(selectedId, unit);
                 }}
               />
@@ -754,7 +755,7 @@ export function Inspector() {
                 placeholder={m.inspector.unitPlaceholder}
                 title={m.inspector.unitTitle}
                 className={`w-16 ${INPUT_CLS}`}
-                onBlur={(e) => setUnit(selectedId, e.target.value.trim())}
+                onBlur={(e) => setUnit(selectedId, oneLine(e.target.value))}
               />
             </div>
             <span className="text-[11px] text-neutral-400 leading-snug">

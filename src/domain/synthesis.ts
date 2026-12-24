@@ -138,7 +138,7 @@ export function synthesise(doc: IssueTreeDoc, m: EditorMessages): string {
       ? m.exports.synthLead({ label: top.label || m.content.untitled })
       : m.exports.synthLeadTip;
 
-  const lines: string[] = [`# ${root?.label || doc.title}`, ''];
+  const lines: string[] = [`# ${root?.label || doc.title || m.content.untitledTree}`, ''];
   // Situation → Complication → Answer: the SCR/SCQA storyline the brief seeds.
   // Folded onto one line each: the brief is typed in a multi-line field, and the
   // reader of this document (`formatSynthesis`) takes every line for what it starts with.
