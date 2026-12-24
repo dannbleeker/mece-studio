@@ -13,9 +13,12 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onControl, shortcutsBlocked } from '@/components/shortcutScope';
 import { showToast } from '@/components/toast/toastStore';
 import { NODE_HEIGHT, NODE_WIDTH } from '@/domain/constants';
 import { flaggedSplits } from '@/domain/meceStatus';
+import { orderSiblings } from '@/domain/priority';
+import { searchNodes } from '@/domain/search';
 import { childrenOf, descendantIds, parentOf } from '@/domain/tree';
 import type { IssueTreeDoc, LocaleCode, NodeId } from '@/domain/types';
 import { formatDate } from '@/i18n/format';
@@ -55,7 +58,7 @@ function minimapNodeColor(node: IssueFlowNode): string {
  * the reader's language — the date via `Intl`, not the machine's default locale.
  */
 function exportHeader(doc: IssueTreeDoc, m: EditorMessages, locale: LocaleCode): ExportHeader {
-  const title = doc.nodes[doc.rootId]?.label ?? m.canvas.fallbackTitle;
+  const title = doc.nodes[doc.rootId]?.label || m.canvas.fallbackTitle;
   const date = formatDate(locale, Date.now(), {
     year: 'numeric',
     month: 'short',
@@ -72,6 +75,23 @@ const DROP_TARGET_CLASS = 'rounded-lg ring-2 ring-[#3f7d54] ring-offset-2 ring-o
 const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((x) => b.includes(x));
 
+/** The node whose box holds keyboard focus, if any. */
+const focusedNodeId = (target: EventTarget | null): string | null =>
+  target instanceof Element
+    ? (target.closest('.react-flow__node')?.getAttribute('data-id') ?? null)
+    : null;
+
+/**
+ * Take keyboard focus along when the arrows move the selection. Left behind on
+ * the old node, the next Enter would select that one again. Only when a node
+ * already has focus, so walking the tree never steals it from elsewhere.
+ */
+function focusNode(id: NodeId): void {
+  if (focusedNodeId(document.activeElement) === null) return;
+  const el = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`);
+  el?.focus();
+}
+
 function Flow() {
   const m = useEditorMessages();
   const locale = useLocale();
@@ -85,6 +105,7 @@ function Flow() {
   const addChild = useStore((s) => s.addChild);
   const collapseAll = useStore((s) => s.collapseAll);
   const expandAll = useStore((s) => s.expandAll);
+  const reveal = useStore((s) => s.reveal);
   const sortByPriority = useStore((s) => s.settings.sortSiblingsByPriority);
   const reviewOpen = useStore((s) => s.reviewOpen);
   const locateNonce = useStore((s) => s.locateNonce);
@@ -114,10 +135,19 @@ function Flow() {
   //  the way you'd expect, so a tree can be built and walked without the mouse.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return;
+      if (shortcutsBlocked(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (editingId || !selectedId) return;
       const doc = useStore.getState().doc;
+      // Walk what is on screen: siblings in the order they are laid out, and
+      // nothing inside a folded branch.
+      const visible = orderSiblings(doc, sortByPriority);
+      const childrenShown = (id: NodeId) =>
+        doc.nodes[id]?.collapsed ? [] : childrenOf(visible, id);
+      const moveTo = (id: NodeId) => {
+        e.preventDefault();
+        select(id);
+        focusNode(id);
+      };
       const addAndEdit = (parentId: NodeId) => {
         addChild(parentId);
         const kids = childrenOf(useStore.getState().doc, parentId);
@@ -127,43 +157,39 @@ function Flow() {
           setEditingId(newId);
         }
       };
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        // Shift+Tab is the way back out of the canvas; leave it to the browser.
+        if (onControl(e) || (e.key === 'Tab' && e.shiftKey)) return;
+        // Focus moved on to another node: Enter there selects it (React Flow).
+        const focused = focusedNodeId(e.target);
+        if (focused && focused !== selectedId) return;
+      }
+      const parent = parentOf(doc, selectedId);
       if (e.key === 'Enter' && e.shiftKey) {
         // Add a sibling: a child of this node's parent (root has no parent).
         e.preventDefault();
-        const parent = parentOf(doc, selectedId as NodeId);
         if (parent) addAndEdit(parent);
       } else if (e.key === 'Enter' || e.key === 'F2') {
         e.preventDefault();
         setEditingId(selectedId);
       } else if (e.key === 'Tab') {
         e.preventDefault();
-        addAndEdit(selectedId as NodeId);
+        addAndEdit(selectedId);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        const parent = parentOf(doc, selectedId as NodeId);
-        const sibs = parent ? childrenOf(doc, parent) : [];
+        const sibs = parent ? childrenShown(parent) : [];
         const idx = sibs.findIndex((n) => n.id === selectedId);
         const next = e.key === 'ArrowDown' ? sibs[idx + 1] : sibs[idx - 1];
-        if (idx !== -1 && next) {
-          e.preventDefault();
-          select(next.id);
-        }
+        if (idx !== -1 && next) moveTo(next.id);
       } else if (e.key === 'ArrowLeft') {
-        const parent = parentOf(doc, selectedId as NodeId);
-        if (parent) {
-          e.preventDefault();
-          select(parent);
-        }
+        if (parent) moveTo(parent);
       } else if (e.key === 'ArrowRight') {
-        const first = childrenOf(doc, selectedId as NodeId)[0];
-        if (first) {
-          e.preventDefault();
-          select(first.id);
-        }
+        const first = childrenShown(selectedId)[0];
+        if (first) moveTo(first.id);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, editingId, addChild, select]);
+  }, [selectedId, editingId, addChild, select, sortByPriority]);
 
   const { nodes: layoutNodes, edges } = useMemo(
     () => toFlow(doc, selectedIds, query, sortByPriority, locale),
@@ -216,7 +242,12 @@ function Flow() {
   useEffect(() => {
     if (locateNonce === 0) return;
     const id = useStore.getState().selectedId;
-    if (id) void fitView({ nodes: [{ id }], duration: 400, padding: 0.5, maxZoom: 1.3 });
+    if (!id) return;
+    // A frame later, so a node this just unfolded has been laid out.
+    const handle = requestAnimationFrame(() => {
+      void fitView({ nodes: [{ id }], duration: 400, padding: 0.5, maxZoom: 1.3 });
+    });
+    return () => cancelAnimationFrame(handle);
   }, [locateNonce, fitView]);
 
   // The node a drag would re-parent onto: the first intersecting node that's a
@@ -271,20 +302,39 @@ function Flow() {
     [findDropTarget, moveNode, setNodes, query, locale]
   );
 
-  // Zoom to the nodes whose label matches the search query.
-  const fitToMatches = useCallback(() => {
-    const matched = nodes.filter((n) => n.data.matched);
-    if (matched.length > 0) {
+  // Matches anywhere in the tree, folded branches included: "No matches" for a
+  // label that is merely out of sight would be wrong.
+  const matchedIds = useMemo(() => searchNodes(doc, query, locale), [doc, query, locale]);
+  const matchCount = matchedIds.length;
+
+  // Stable on purpose: React Flow calls a *new* handler straight away with the
+  // selection it currently holds. Written inline, that was every render, and the
+  // stale report undid whatever the keyboard or `locate` had just selected.
+  const onSelectionChange = useCallback(
+    ({ nodes: sel }: { nodes: Node[] }) => {
+      const ids = sel.map((n) => n.id as NodeId);
+      // Never clear via this sync — deselect is owned by onPaneClick — so React
+      // Flow's transient empty reports (e.g. on mount) can't wipe a store
+      // selection set from the keyboard, the review dock, or `locate`.
+      if (ids.length === 0) return;
+      if (!sameSet(ids, useStore.getState().selectedIds)) setSelectedIds(ids);
+    },
+    [setSelectedIds]
+  );
+
+  // Zoom to the matches, unfolding any that are hidden first.
+  const fitToMatches = () => {
+    if (matchCount === 0) return;
+    reveal(matchedIds);
+    requestAnimationFrame(() => {
       void fitView({
-        nodes: matched.map((n) => ({ id: n.id })),
+        nodes: matchedIds.map((id) => ({ id })),
         duration: 400,
         padding: 0.4,
         maxZoom: 1.2,
       });
-    }
-  }, [nodes, fitView]);
-
-  const matchCount = query.trim() === '' ? 0 : nodes.filter((n) => n.data.matched).length;
+    });
+  };
 
   // When the review dock is open, dim clean split-nodes and amber-dash the edges
   // out of flagged splits so the issues stand out. Derived (not baked into node
@@ -360,7 +410,7 @@ function Flow() {
       <div
         role="tree"
         aria-label={m.canvas.regionLabel({
-          title: doc.nodes[doc.rootId]?.label ?? m.canvas.fallbackTitle,
+          title: doc.nodes[doc.rootId]?.label || m.canvas.fallbackTitle,
         })}
         className="h-full w-full"
       >
@@ -371,17 +421,14 @@ function Flow() {
           nodes={displayNodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
-          onNodesChange={onNodesChange}
+          // React Flow also nudges the selected node on an arrow key. Here arrows walk
+          // the tree and layout owns every position, so only a real drag may move one.
+          onNodesChange={(changes) =>
+            onNodesChange(changes.filter((c) => c.type !== 'position' || c.dragging === true))
+          }
           // React Flow owns pointer selection — click, ⌘/Ctrl/Shift-click (additive),
           // and Shift+drag (box). We mirror it into the store here; plain drag pans.
-          onSelectionChange={({ nodes: sel }) => {
-            const ids = sel.map((n) => n.id as NodeId);
-            // Never clear via this sync — deselect is owned by onPaneClick — so React
-            // Flow's transient empty reports (e.g. on mount) can't wipe a store
-            // selection set from the keyboard, the review dock, or `locate`.
-            if (ids.length === 0) return;
-            if (!sameSet(ids, useStore.getState().selectedIds)) setSelectedIds(ids);
-          }}
+          onSelectionChange={onSelectionChange}
           selectionKeyCode={['Shift']}
           multiSelectionKeyCode={['Shift', 'Meta', 'Control']}
           onNodeDrag={onNodeDrag}

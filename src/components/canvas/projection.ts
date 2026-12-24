@@ -90,6 +90,10 @@ export function toFlow(
         id: n.id,
         type: 'issue',
         position: positions[n.id] ?? { x: 0, y: 0 },
+        // React Flow's own selection, not just ours in `data`. Without it every
+        // re-sync cleared what React Flow had selected, so a ⌘/Ctrl-click started
+        // a new selection instead of adding to the one on screen.
+        selected: selected.has(n.id),
         // Pin the rendered box to the one layout used. Left to auto-size, a long
         // label stretches the node past NODE_WIDTH and it overlaps its children.
         width: NODE_WIDTH,

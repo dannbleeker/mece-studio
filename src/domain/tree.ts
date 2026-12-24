@@ -130,7 +130,9 @@ export function addChild(
 ): { doc: IssueTreeDoc; childId: NodeId } {
   if (!doc.nodes[parentId]) return { doc, childId: parentId };
   const child = createNode(label);
-  const nodes = { ...doc.nodes, [child.id]: child };
+  // A folded parent opens up: a child added out of sight looks like nothing
+  // happened, and the inline editor would be waiting on an invisible node.
+  const nodes = { ...expandNode(doc, parentId).nodes, [child.id]: child };
   const existing = splitOf(doc, parentId);
   let splits: Record<SplitId, Split>;
   if (existing) {
@@ -303,7 +305,10 @@ function patchNode(
   return { ...doc, nodes: { ...doc.nodes, [nodeId]: next } };
 }
 
-export function renameNode(doc: IssueTreeDoc, nodeId: NodeId, label: string): IssueTreeDoc {
+export function renameNode(doc: IssueTreeDoc, nodeId: NodeId, raw: string): IssueTreeDoc {
+  // A label is one line of text: it becomes a heading, a bullet, a table cell and
+  // a tab name, and a line break would split every one of them.
+  const label = raw.replace(/\s*\n\s*/g, ' ');
   // no-op edits don't churn undo history
   return patchNode(doc, nodeId, (node) => (node.label === label ? null : { ...node, label }));
 }
@@ -673,6 +678,29 @@ export function toggleCollapse(doc: IssueTreeDoc, nodeId: NodeId): IssueTreeDoc 
     const next: IssueNode = { ...node };
     if (node.collapsed) delete next.collapsed;
     else next.collapsed = true;
+    return next;
+  });
+}
+
+/**
+ * Expand every folded ancestor of `ids`, so each one can be shown. Same
+ * reference when nothing was hidden.
+ */
+export function revealNodes(doc: IssueTreeDoc, ids: readonly NodeId[]): IssueTreeDoc {
+  let next = doc;
+  for (const id of ids) {
+    for (let at = parentOf(next, id); at !== undefined; at = parentOf(next, at)) {
+      next = expandNode(next, at);
+    }
+  }
+  return next;
+}
+
+function expandNode(doc: IssueTreeDoc, nodeId: NodeId): IssueTreeDoc {
+  return patchNode(doc, nodeId, (node) => {
+    if (!node.collapsed) return null;
+    const next: IssueNode = { ...node };
+    delete next.collapsed;
     return next;
   });
 }
