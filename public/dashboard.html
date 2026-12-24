@@ -181,8 +181,8 @@
 
       async function loadLive() {
         let repo, commits, prs;
+        const since = new Date(Date.now() - 30 * 864e5).toISOString();
         try {
-          const since = new Date(Date.now() - 30 * 864e5).toISOString();
           [repo, commits, prs] = await Promise.all([
             ghJson(`${API}/repos/${OWNER}/${REPO}`),
             paged(`commits?since=${since}`, 8),
@@ -215,12 +215,12 @@
         const prDays = days.map((d) => ({ ...d, v: 0 }));
         let human = 0, bot = 0;
         for (const p of prs) {
-          if (!p.merged_at) continue;
+          if (!p.merged_at || p.merged_at < since) continue;
           const k = p.merged_at.slice(0, 10);
           if (k in dayIx) prDays[dayIx[k]].v++;
           if ((p.user && p.user.login || '').includes('[bot]')) bot++; else human++;
         }
-        const merged = prs.filter((p) => p.merged_at);
+        const merged = prs.filter((p) => p.merged_at && p.merged_at >= since);
 
         const typeEntries = Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: TYPES[k] || TYPES.other }));
         const authEntries = Object.entries(authors).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ label: k, value: v }));
