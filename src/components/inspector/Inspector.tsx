@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CHECK_STATE_COLOR, CHECK_STATE_GLYPH } from '@/components/checkColors';
 import { useCopy } from '@/components/useCopy';
 import { advisoriesFor } from '@/domain/advisories';
@@ -105,6 +105,7 @@ export function Inspector() {
   const [evidenceDraft, setEvidenceDraft] = useState('');
   const [draftStrength, setDraftStrength] = useState<EvidenceStrength>('indicative');
   const [aiPaste, setAiPaste] = useState('');
+  const unitRef = useRef<HTMLInputElement>(null);
 
   // Coaching advisories for the selected node (never MECE findings — see advisories.ts).
   const nodeAdvisories = useMemo(
@@ -256,6 +257,7 @@ export function Inspector() {
                   <button
                     key={st}
                     type="button"
+                    aria-pressed={node.status === st}
                     className={`rounded px-2 py-0.5 text-[11px] capitalize ${
                       node.status === st
                         ? STATUS_ACTIVE[st]
@@ -308,6 +310,7 @@ export function Inspector() {
                         <button
                           key={ea}
                           type="button"
+                          aria-pressed={active}
                           aria-label={m.inspector.priorityCellLabel({
                             impact: m.enums.level[imp],
                             ease: m.enums.level[ea],
@@ -638,6 +641,7 @@ export function Inspector() {
                             <button
                               key={st}
                               type="button"
+                              aria-pressed={e.strength === st}
                               title={m.enums.evidenceStrength[st]}
                               aria-label={m.inspector.strengthOptionLabel({
                                 strength: m.enums.evidenceStrength[st],
@@ -683,6 +687,7 @@ export function Inspector() {
                 <button
                   key={st}
                   type="button"
+                  aria-pressed={draftStrength === st}
                   className={`rounded px-1.5 py-0.5 text-[10px] capitalize ${
                     draftStrength === st
                       ? 'bg-[#3f6fb0] text-white'
@@ -734,10 +739,15 @@ export function Inspector() {
                 onBlur={(e) => {
                   const raw = e.target.value.trim();
                   const amount = Number(raw);
-                  setAmount(selectedId, raw === '' || Number.isNaN(amount) ? undefined : amount);
+                  const cleared = raw === '' || Number.isNaN(amount);
+                  setAmount(selectedId, cleared ? undefined : amount);
+                  // A unit typed first had no amount to attach to; attach it now.
+                  const unit = unitRef.current?.value.trim();
+                  if (!cleared && unit && !node.value?.unit) setUnit(selectedId, unit);
                 }}
               />
               <input
+                ref={unitRef}
                 key={`${selectedId}-unit-${node.value?.unit ?? ''}`}
                 type="text"
                 defaultValue={node.value?.unit ?? ''}

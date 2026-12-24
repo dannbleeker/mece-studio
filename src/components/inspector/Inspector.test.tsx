@@ -58,6 +58,20 @@ describe('Inspector', () => {
     expect(screen.getByDisplayValue(s().doc.nodes[rootId]?.label ?? '')).toBeTruthy();
   });
 
+  it('keeps a unit typed before its amount', () => {
+    const rootId = selectRoot();
+    render(<Inspector />);
+    goTab('value');
+    fireEvent.blur(screen.getByPlaceholderText(en.inspector.unitPlaceholder), {
+      target: { value: 'DKK' },
+    });
+    expect(s().doc.nodes[rootId]?.value).toBeUndefined();
+    fireEvent.blur(screen.getByPlaceholderText(en.inspector.amountPlaceholder), {
+      target: { value: '42' },
+    });
+    expect(s().doc.nodes[rootId]?.value).toEqual({ amount: 42, unit: 'DKK' });
+  });
+
   it('writes status and value edits through to the store', () => {
     const rootId = selectRoot();
     render(<Inspector />);
