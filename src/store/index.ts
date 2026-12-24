@@ -14,8 +14,8 @@ import {
   removeLink as removeLinkOp,
   setLinkNote as setLinkNoteOp,
 } from '@/domain/links';
-import { graftCaptureOutline } from '@/domain/markdownImport';
 import { type MeceOptions, recomputeMece } from '@/domain/mece';
+import { graftCaptureOutline } from '@/domain/outlineCapture';
 import { meceOptions, type Settings } from '@/domain/settings';
 import {
   addChild as addChildOp,

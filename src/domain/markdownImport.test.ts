@@ -4,7 +4,8 @@ import { addFact, setExplains, setKillTest, setPrediction } from './diagnosis';
 import { toMarkdown } from './export';
 import { createDoc, createEvidence } from './factory';
 import { addLink } from './links';
-import { graftCaptureOutline, markdownToDoc } from './markdownImport';
+import { markdownToDoc } from './markdownImport';
+import { graftCaptureOutline } from './outlineCapture';
 import { addChild, addEvidence, childrenOf, setNodeValue, setPriority, setStatus } from './tree';
 
 /** Labels of a node's children, in order. */

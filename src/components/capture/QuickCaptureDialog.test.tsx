@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useToastStore } from '@/components/toast/toastStore';
-import { MAX_NODES } from '@/domain/markdownImport';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { childrenOf } from '@/domain/tree';
 import { en } from '@/i18n/locales/en';
 import { useStore } from '@/store';

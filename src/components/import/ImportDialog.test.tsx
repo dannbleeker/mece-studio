@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toaster } from '@/components/toast/Toaster';
 import { useToastStore } from '@/components/toast/toastStore';
-import { MAX_NODES } from '@/domain/markdownImport';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { en } from '@/i18n/locales/en';
 import { useStore } from '@/store';
 import { ImportDialog } from './ImportDialog';

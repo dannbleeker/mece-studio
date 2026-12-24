@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { showToast } from '@/components/toast/toastStore';
-import { MAX_NODES } from '@/domain/markdownImport';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { useMessages } from '@/i18n/useMessages';
 import { importText } from '@/services/import';
 import { useStore } from '@/store';

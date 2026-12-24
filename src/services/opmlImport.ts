@@ -1,5 +1,5 @@
 import { createDoc } from '@/domain/factory';
-import { MAX_NODES } from '@/domain/markdownImport';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { addChild } from '@/domain/tree';
 import type { IssueTreeDoc, NodeId } from '@/domain/types';
 
