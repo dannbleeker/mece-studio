@@ -52,7 +52,7 @@ function ReviewCard({
           onClick={onLocate}
           className="min-w-0 flex-1 truncate text-left font-medium text-[13px] text-neutral-800 focus:outline-none focus-visible:underline"
         >
-          {row.label}
+          {row.label || m.content.untitled}
         </button>
         {band && (
           <span className={`shrink-0 rounded px-1 py-px text-[9px] uppercase ${BAND_TONE[band]}`}>
