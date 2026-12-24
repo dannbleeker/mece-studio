@@ -7,6 +7,7 @@
 // Tuesday" update without retyping it. Pure, and read only through the
 // validating readers, because every field here can arrive from a file.
 import type { EditorMessages } from '@/i18n/types';
+import { oneLine } from './export';
 import { dayToTime, evidenceDate, safeUrl, statusLogOf } from './provenance';
 import { childrenOf } from './tree';
 import type { EvidenceItem, IssueTreeDoc, NodeId, StatusChange } from './types';
@@ -74,7 +75,7 @@ export function changesMarkdown(
 
   const lines = [
     m.exports.changesHeading({
-      question: doc.nodes[doc.rootId]?.label ?? '',
+      question: doc.nodes[doc.rootId]?.label || m.content.untitledTree,
       ...(since === null ? {} : { since }),
     }),
     '',
@@ -98,7 +99,7 @@ export function changesMarkdown(
             at: e.change.at,
             from: e.change.from,
             to: e.change.to,
-            ...(e.change.reason ? { reason: e.change.reason } : {}),
+            ...(e.change.reason ? { reason: oneLine(e.change.reason) } : {}),
           })}`
         );
       } else {
@@ -106,11 +107,11 @@ export function changesMarkdown(
         const day = evidenceDate(e.evidence);
         lines.push(
           `  - ${m.exports.changesEvidence({
-            summary: e.evidence.summary,
+            summary: oneLine(e.evidence.summary),
             supports: e.evidence.supports,
             strength: e.evidence.strength,
             ...(day ? { day } : {}),
-            ...(e.evidence.author ? { author: e.evidence.author } : {}),
+            ...(e.evidence.author ? { author: oneLine(e.evidence.author) } : {}),
             ...(url ? { url } : {}),
           })}`
         );

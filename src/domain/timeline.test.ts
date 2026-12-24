@@ -107,6 +107,17 @@ describe('changesMarkdown', () => {
     expect(heading).toBe(`## What has changed so far: ${doc.nodes[doc.rootId]?.label}`);
   });
 
+  it('keeps text that spans lines on its own bullet, and names an untitled tree', () => {
+    let { doc, line } = investigation();
+    doc = addEvidence(doc, line, ev('First\nsecond', true, { date: '2026-10-27', author: 'A\nB' }));
+    const root = doc.nodes[doc.rootId];
+    if (!root) throw new Error('no root');
+    doc = { ...doc, nodes: { ...doc.nodes, [doc.rootId]: { ...root, label: '' } } };
+    const md = changesMarkdown(doc, dayToTime('2026-10-27'), m);
+    expect(md).toContain('First second (A B)');
+    expect(md.split('\n')[0]).toContain(m.content.untitledTree);
+  });
+
   it('is empty when nothing changed', () => {
     const { doc } = investigation();
     expect(changesMarkdown(doc, dayToTime('2026-11-01'), m)).toBe('');
