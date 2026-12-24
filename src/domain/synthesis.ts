@@ -1,5 +1,6 @@
 import type { EditorMessages } from '@/i18n/types';
 import { explainsOf, factsOf } from './diagnosis';
+import { oneLine } from './export';
 import { priorityBand, priorityScore } from './priority';
 import { rollUpValue } from './rollup';
 import { sensitivity } from './sensitivity';
@@ -96,13 +97,13 @@ function render(
           ? '⊘ '
           : '';
   lines.push(
-    `${indent}- ${mark}${node.label}${band}${dimensionNote(split, m)}${meceFlags(split, m)}`
+    `${indent}- ${mark}${node.label || m.content.untitled}${band}${dimensionNote(split, m)}${meceFlags(split, m)}`
   );
   // The split's "so-what" — the action title its children add up to (Minto).
-  if (split?.summary) lines.push(`${indent}  » ${split.summary}`);
+  if (split?.summary) lines.push(`${indent}  » ${oneLine(split.summary)}`);
   lines.push(...valueMeta(doc, id, `${indent}  `, m));
   if (node.evidence.length > 0) {
-    const items = node.evidence.map((e) => `${e.supports ? '✓' : '✗'} ${e.summary}`);
+    const items = node.evidence.map((e) => `${e.supports ? '✓' : '✗'} ${oneLine(e.summary)}`);
     lines.push(`${indent}  ${m.exports.synthEvidence({ items })}`);
   }
   // How the branch fares against the "is / is not" facts, once any are judged.
@@ -134,22 +135,25 @@ export function synthesise(doc: IssueTreeDoc, m: EditorMessages): string {
   const top = branches[0];
   const lead =
     top?.priority !== undefined
-      ? m.exports.synthLead({ label: top.label })
+      ? m.exports.synthLead({ label: top.label || m.content.untitled })
       : m.exports.synthLeadTip;
 
   const lines: string[] = [`# ${root?.label || doc.title}`, ''];
   // Situation → Complication → Answer: the SCR/SCQA storyline the brief seeds.
+  // Folded onto one line each: the brief is typed in a multi-line field, and the
+  // reader of this document (`formatSynthesis`) takes every line for what it starts with.
   const brief = doc.problemBrief;
-  if (brief?.situation) lines.push(`${m.exports.markers.situation} ${brief.situation}`, '');
+  if (brief?.situation)
+    lines.push(`${m.exports.markers.situation} ${oneLine(brief.situation)}`, '');
   if (brief?.complication)
-    lines.push(`${m.exports.markers.complication} ${brief.complication}`, '');
-  if (doc.answer) lines.push(`${m.exports.markers.answer} ${doc.answer}`, '');
+    lines.push(`${m.exports.markers.complication} ${oneLine(brief.complication)}`, '');
+  if (doc.answer) lines.push(`${m.exports.markers.answer} ${oneLine(doc.answer)}`, '');
   const v = verdict(doc, m);
   if (v) lines.push(`_${v}_`, '');
   lines.push(lead, '');
   // The root split's "so-what" is the governing thought the top branches support.
   const rootSplit = splitOf(doc, doc.rootId);
-  if (rootSplit?.summary) lines.push(`» ${rootSplit.summary}`, '');
+  if (rootSplit?.summary) lines.push(`» ${oneLine(rootSplit.summary)}`, '');
   // The root often IS the value-driver formula parent — surface its numbers up top.
   const rootMeta = valueMeta(doc, doc.rootId, '', m);
   if (rootMeta.length > 0) lines.push(...rootMeta, '');

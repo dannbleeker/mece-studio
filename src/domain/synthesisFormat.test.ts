@@ -85,4 +85,15 @@ describe('answerPageHtml', () => {
     expect(html).toContain(`<html lang="${en.exports.answerPage.lang}">`);
     expect(html).toContain(en.exports.answerPage.footer);
   });
+
+  it('keeps a brief typed over several lines in one piece', () => {
+    const doc = setProblemBrief(createDoc('Q?', 0), {
+      situation: 'Sales are flat.\n- two years running\n# Really',
+    });
+    const lines = formatSynthesis(synthesise(doc, en), en);
+    expect(lines.find((l) => l.kind === 'situation')?.text).toBe(
+      'Sales are flat. - two years running # Really'
+    );
+    expect(lines.filter((l) => l.kind === 'branch' || l.kind === 'title')).toHaveLength(1);
+  });
 });

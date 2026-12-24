@@ -25,10 +25,10 @@ describe('decomposePrompt', () => {
     );
   });
 
-  it('uses an empty label when the node is missing', () => {
+  it('names a node without a label the way the outline does', () => {
     const doc = createDoc('Root', 0);
     expect(decomposePrompt(doc, 'no-such-node' as NodeId, en)).toBe(
-      en.exports.aiDecompose({ label: '', tree: toMarkdown(doc, en) })
+      en.exports.aiDecompose({ label: en.content.untitled, tree: toMarkdown(doc, en) })
     );
   });
 });

@@ -36,7 +36,7 @@ export function metaTag(node: IssueNode, m: EditorMessages): string {
 }
 
 /** Free text that may span lines, folded onto one so it can't break the outline. */
-const oneLine = (text: string): string => text.trim().replace(/\s*\n\s*/g, ' ');
+export const oneLine = (text: string): string => text.trim().replace(/\s*\n\s*/g, ' ');
 
 function detailNote(detail: string | undefined, indent: string): string {
   if (!detail || detail.trim() === '') return '';
@@ -65,7 +65,8 @@ export function evidenceLines(
 ): string[] {
   return evidence.map((e) => {
     const strength = m.enums.evidenceStrength[e.strength];
-    return `${indent}  - ${e.supports ? '✓' : '✗'} (${strength}) ${e.summary}${provenanceSuffix(e, m)}`;
+    const text = oneLine(`${e.summary}${provenanceSuffix(e, m)}`);
+    return `${indent}  - ${e.supports ? '✓' : '✗'} (${strength}) ${text}`;
   });
 }
 
@@ -121,7 +122,7 @@ function nodeBlock(
   const indent = '  '.repeat(depth);
   const value = node.value ? m.exports.valueSuffix(node.value) : '';
   lines.push(
-    `${indent}- ${node.label}${value}${metaTag(node, m)}${meceNote(doc, id, m)}${detailNote(node.detail, indent)}`
+    `${indent}- ${node.label || m.content.untitled}${value}${metaTag(node, m)}${meceNote(doc, id, m)}${detailNote(node.detail, indent)}`
   );
   if (node.evidence.length > 0) lines.push(...evidenceLines(node.evidence, indent, m));
   lines.push(...historyLines(node, indent, m));
