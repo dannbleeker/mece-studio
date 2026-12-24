@@ -158,6 +158,7 @@ describe('tree ops', () => {
   it('keeps a label on one line', () => {
     const doc = createDoc('Q', 0);
     expect(renameNode(doc, doc.rootId, 'Why\n  now?').nodes[doc.rootId]?.label).toBe('Why now?');
+    expect(renameNode(doc, doc.rootId, '   ').nodes[doc.rootId]?.label).toBe('');
   });
 
   it('hiddenNodeIds hides only the descendants of a collapsed node', () => {

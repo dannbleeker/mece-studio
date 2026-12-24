@@ -307,8 +307,9 @@ function patchNode(
 
 export function renameNode(doc: IssueTreeDoc, nodeId: NodeId, raw: string): IssueTreeDoc {
   // A label is one line of text: it becomes a heading, a bullet, a table cell and
-  // a tab name, and a line break would split every one of them.
-  const label = raw.replace(/\s*\n\s*/g, ' ');
+  // a tab name, and a line break would split every one of them. Spaces alone are
+  // no label at all, so they fall back to the "untitled" placeholder.
+  const label = raw.trim().replace(/\s*\n\s*/g, ' ');
   // no-op edits don't churn undo history
   return patchNode(doc, nodeId, (node) => (node.label === label ? null : { ...node, label }));
 }

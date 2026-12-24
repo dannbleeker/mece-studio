@@ -104,7 +104,10 @@ function cleanNode(id: string, raw: Raw): IssueNode {
   const explains = explainsOf(node);
   return withFields(raw, {
     id,
-    label: textOrNone(raw.label)?.replace(/\s*\n\s*/g, ' ') ?? '',
+    label:
+      textOrNone(raw.label)
+        ?.trim()
+        .replace(/\s*\n\s*/g, ' ') ?? '',
     detail: textOrNone(raw.detail),
     status: oneOf(['open', 'supported', 'refuted', 'parked'], raw.status) ?? 'open',
     priority: impact && ease ? { impact, ease } : undefined,
