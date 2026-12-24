@@ -42,6 +42,17 @@ describe('PrintPreview', () => {
     ).toBeTruthy();
   });
 
+  it('prints what is recorded on the key question itself, not only on its branches', () => {
+    const rootId = s().doc.rootId;
+    s().setDetail(rootId, 'Scope: EU only');
+    s().setAmount(rootId, 12);
+    s().addEvidence(rootId, 'Board memo', true);
+    render(<PrintPreview onClose={() => {}} />);
+    expect(screen.getByText('Scope: EU only')).toBeTruthy();
+    expect(screen.getByText(/Board memo/)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('12');
+  });
+
   it('closes from the Close button', () => {
     let closed = false;
     render(<PrintPreview onClose={() => (closed = true)} />);
