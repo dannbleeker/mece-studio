@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onControl } from '@/components/shortcutScope';
+import { useModalFocus } from '@/components/useModalFocus';
 import { splitWarnings } from '@/domain/meceStatus';
 import { presentationSteps } from '@/domain/presentation';
 import { childrenOf, splitOf } from '@/domain/tree';
@@ -17,6 +19,7 @@ import { useStore } from '@/store';
 export function PresentationView({ onClose }: { onClose: () => void }) {
   const m = useEditorMessages();
   const doc = useStore((s) => s.doc);
+  const ref = useModalFocus<HTMLDivElement>(onClose);
   const steps = useMemo(() => presentationSteps(doc), [doc]);
   const [index, setIndex] = useState(0);
 
@@ -32,8 +35,9 @@ export function PresentationView({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      // Space on a focused button presses it (Exit, Previous) rather than advancing.
+      if (e.key === ' ' && onControl(e)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
         e.preventDefault();
         next();
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -43,7 +47,7 @@ export function PresentationView({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [next, prev, onClose]);
+  }, [next, prev]);
 
   const node = nodeId ? doc.nodes[nodeId] : undefined;
   const split = nodeId ? splitOf(doc, nodeId) : undefined;
@@ -61,7 +65,14 @@ export function PresentationView({ onClose }: { onClose: () => void }) {
   const meceTone = warnings.length > 0 ? 'text-[#e6b768]' : 'text-[#7fd1a0]';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#1d2433] text-neutral-100">
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={m.exports.presentHeader}
+      className="fixed inset-0 z-50 flex flex-col bg-[#1d2433] text-neutral-100 outline-none"
+    >
       <div className="flex shrink-0 items-center justify-between px-6 py-4">
         <span className="font-medium text-[13px] text-neutral-400">{m.exports.presentHeader}</span>
         <button
@@ -74,13 +85,15 @@ export function PresentationView({ onClose }: { onClose: () => void }) {
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-8">
-        <div className="w-full max-w-3xl">
+      {/* `my-auto`, not `justify-center`: centring a slide taller than the screen
+          would push its title above the scroll area, out of reach. */}
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-8">
+        <div className="my-auto w-full max-w-3xl">
           <p className="font-medium text-[#9db8e0] text-[13px] uppercase tracking-wide">
             {kindLabel}
           </p>
           <h1 className="mt-2 font-semibold text-3xl text-white tracking-tight">
-            {node?.label ?? m.content.untitledTree}
+            {node?.label || m.content.untitled}
           </h1>
           {kids.length > 0 ? (
             <ul className="mt-8 space-y-3">
@@ -90,7 +103,7 @@ export function PresentationView({ onClose }: { onClose: () => void }) {
                   className="flex items-baseline gap-3 rounded-lg bg-white/5 px-4 py-3 text-lg"
                 >
                   <span className="text-[#9db8e0]">›</span>
-                  <span className="text-neutral-100">{k.label}</span>
+                  <span className="text-neutral-100">{k.label || m.content.untitled}</span>
                   {k.value && (
                     <span className="ml-auto text-[15px] text-neutral-400">
                       {m.exports.valueText(k.value)}

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { CHECK_STATE_COLOR, CHECK_STATE_GLYPH } from '@/components/checkColors';
+import { useCopy } from '@/components/useCopy';
 import { advisoriesFor } from '@/domain/advisories';
 import { decomposePrompt, splitCheckPrompt } from '@/domain/aiPrompts';
 import { DECOMPOSITION_TYPES } from '@/domain/constants';
@@ -19,7 +20,6 @@ import type {
 } from '@/domain/types';
 import { renderAdvisory, renderMece } from '@/i18n/render';
 import { useEditorMessages } from '@/i18n/useEditorMessages';
-import { copyToClipboard } from '@/services/download';
 import { useStore } from '@/store';
 import { CombinedCauses } from './CombinedCauses';
 import { EvidenceProvenance } from './EvidenceProvenance';
@@ -76,6 +76,7 @@ function MeceRow({ label, result }: { label: string; result: CheckResult }) {
 
 export function Inspector() {
   const m = useEditorMessages();
+  const copy = useCopy();
   const doc = useStore((s) => s.doc);
   const selectedId = useStore((s) => s.selectedId);
   const selectedIds = useStore((s) => s.selectedIds);
@@ -127,6 +128,9 @@ export function Inspector() {
       ? sp.mece.exclusive.state === 'warn' || sp.mece.exhaustive.state === 'warn'
       : false;
     setTab(fl ? 'logic' : 'issue');
+    // A half-typed draft belongs to the node it was typed for, not the next one.
+    setEvidenceDraft('');
+    setAiPaste('');
   }, [selectedId]);
 
   if (!selectedId || !node) {
@@ -223,7 +227,7 @@ export function Inspector() {
                 {isRoot ? m.inspector.keyQuestionLabel : m.inspector.issueLabel}
               </span>
               <textarea
-                key={selectedId}
+                key={`${selectedId}-label-${node.label}`}
                 defaultValue={node.label}
                 rows={2}
                 className={`resize-none ${INPUT_CLS}`}
@@ -236,7 +240,7 @@ export function Inspector() {
             <label className="flex flex-col gap-1">
               <span className={LABEL_CLS}>{m.inspector.notesLabel}</span>
               <textarea
-                key={`${selectedId}-detail`}
+                key={`${selectedId}-detail-${node.detail ?? ''}`}
                 defaultValue={node.detail ?? ''}
                 rows={2}
                 placeholder={m.inspector.notesPlaceholder}
@@ -267,7 +271,7 @@ export function Inspector() {
 
             <StatusHistory node={node} />
             {!isRoot && <HypothesisTests node={node} />}
-            {!isRoot && <CombinedCauses node={node} />}
+            {!isRoot && <CombinedCauses key={node.id} node={node} />}
 
             <section className="flex flex-col gap-2 border-neutral-100 border-t pt-3">
               <div className="flex items-center justify-between">
@@ -495,7 +499,7 @@ export function Inspector() {
                     type="button"
                     className="self-start text-[11px] text-[#3f6fb0] hover:underline"
                     title={m.inspector.splitCheckTitle}
-                    onClick={() => void copyToClipboard(splitCheckPrompt(doc, selectedId, m))}
+                    onClick={() => copy(splitCheckPrompt(doc, selectedId, m))}
                   >
                     {m.inspector.splitCheckAction}
                   </button>
@@ -557,7 +561,7 @@ export function Inspector() {
                 type="button"
                 className="self-start text-[11px] text-[#3f6fb0] hover:underline"
                 title={m.inspector.aiPromptTitle}
-                onClick={() => void copyToClipboard(decomposePrompt(doc, selectedId, m))}
+                onClick={() => copy(decomposePrompt(doc, selectedId, m))}
               >
                 {m.inspector.aiPromptAction}
               </button>
@@ -610,6 +614,7 @@ export function Inspector() {
                           {e.supports ? '✓' : '✗'}
                         </button>
                         <input
+                          key={e.summary}
                           defaultValue={e.summary}
                           aria-label={m.inspector.evidenceTextLabel}
                           className="min-w-0 flex-1 rounded-sm border border-transparent bg-transparent px-1 py-0.5 text-neutral-700 leading-snug hover:border-neutral-200 focus:border-[#3f6fb0] focus:bg-white focus:outline-none"
@@ -721,7 +726,7 @@ export function Inspector() {
             <span className={LABEL_CLS}>{m.inspector.valueLabel}</span>
             <div className="flex gap-1.5">
               <input
-                key={`${selectedId}-value`}
+                key={`${selectedId}-value-${node.value?.amount ?? ''}`}
                 type="number"
                 defaultValue={node.value?.amount ?? ''}
                 placeholder={m.inspector.amountPlaceholder}
@@ -733,7 +738,7 @@ export function Inspector() {
                 }}
               />
               <input
-                key={`${selectedId}-unit`}
+                key={`${selectedId}-unit-${node.value?.unit ?? ''}`}
                 type="text"
                 defaultValue={node.value?.unit ?? ''}
                 placeholder={m.inspector.unitPlaceholder}

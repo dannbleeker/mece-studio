@@ -113,7 +113,7 @@ export function ProblemBriefDialog({ onClose }: { onClose: () => void }) {
               {f.area ? (
                 <textarea
                   id={fieldId}
-                  key={`${doc.id}-${f.key}`}
+                  key={`${doc.id}-${f.key}-${brief?.[f.key] ?? ''}`}
                   defaultValue={brief?.[f.key] ?? ''}
                   rows={2}
                   className={`resize-none ${FIELD_CLS}`}
@@ -122,7 +122,7 @@ export function ProblemBriefDialog({ onClose }: { onClose: () => void }) {
               ) : (
                 <input
                   id={fieldId}
-                  key={`${doc.id}-${f.key}`}
+                  key={`${doc.id}-${f.key}-${brief?.[f.key] ?? ''}`}
                   type="text"
                   defaultValue={brief?.[f.key] ?? ''}
                   className={FIELD_CLS}

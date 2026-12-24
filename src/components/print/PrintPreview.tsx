@@ -1,3 +1,4 @@
+import { useModalFocus } from '@/components/useModalFocus';
 import { evidenceLines, metaTag } from '@/domain/export';
 import { meceSummary, splitWarnings } from '@/domain/meceStatus';
 import { childrenOf, splitOf } from '@/domain/tree';
@@ -24,7 +25,7 @@ function PrintNode({ doc, id }: { doc: IssueTreeDoc; id: NodeId }) {
   return (
     <li className="print-node mt-2">
       <div className="font-medium text-[14px] text-neutral-900">
-        {node.label}
+        {node.label || m.content.untitled}
         <span className="text-neutral-500">
           {node.value ? m.exports.valueSuffix(node.value) : ''}
         </span>
@@ -59,6 +60,7 @@ function PrintNode({ doc, id }: { doc: IssueTreeDoc; id: NodeId }) {
  */
 export function PrintPreview({ onClose }: { onClose: () => void }) {
   const m = useEditorMessages();
+  const ref = useModalFocus<HTMLDivElement>(onClose);
   const doc = useStore((s) => s.doc);
   const root = doc.nodes[doc.rootId];
   const rootSplit = splitOf(doc, doc.rootId);
@@ -72,7 +74,14 @@ export function PrintPreview({ onClose }: { onClose: () => void }) {
         : m.exports.printToReview({ count: summary.warns });
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-100">
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={m.exports.printTitle}
+      className="fixed inset-0 z-50 flex flex-col bg-neutral-100 outline-none"
+    >
       <div className="print-hide flex shrink-0 items-center justify-between gap-2 border-neutral-200 border-b bg-white px-4 py-2.5">
         <span className="font-medium text-[13px] text-neutral-600">{m.exports.printTitle}</span>
         <div className="flex items-center gap-2">
@@ -96,7 +105,7 @@ export function PrintPreview({ onClose }: { onClose: () => void }) {
       <div className="min-h-0 flex-1 overflow-auto p-6">
         <div className="print-area mx-auto max-w-3xl rounded-lg bg-white p-10 shadow-sm">
           <h1 className="font-semibold text-[#3f6fb0] text-xl tracking-tight">
-            {root?.label ?? m.content.untitledTree}
+            {root?.label || m.content.untitledTree}
           </h1>
           <p className="mt-1 text-[12px] text-neutral-500">
             {kindLabel} · {meceLine}

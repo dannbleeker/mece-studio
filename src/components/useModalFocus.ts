@@ -10,6 +10,13 @@ import { useEffect, useRef } from 'react';
  */
 export function useModalFocus<T extends HTMLElement>(onClose: () => void) {
   const ref = useRef<T>(null);
+  // Callers pass an inline arrow, so `onClose` is a new function on every parent
+  // render. Read it through a ref: as an effect dependency it re-ran the whole
+  // open/close cycle, throwing focus out of the field being typed in.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     const restoreTo = document.activeElement as HTMLElement | null;
@@ -18,7 +25,7 @@ export function useModalFocus<T extends HTMLElement>(onClose: () => void) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        close.current();
         return;
       }
       if (e.key !== 'Tab' || !node) return;
@@ -43,7 +50,7 @@ export function useModalFocus<T extends HTMLElement>(onClose: () => void) {
       window.removeEventListener('keydown', onKey);
       restoreTo?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return ref;
 }

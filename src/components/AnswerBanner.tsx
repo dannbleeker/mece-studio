@@ -33,7 +33,7 @@ export function AnswerBanner() {
         {m.app.answerHeading}
       </span>
       <input
-        key={doc.id}
+        key={`${doc.id}-${doc.answer ?? ''}`}
         defaultValue={doc.answer ?? ''}
         placeholder={m.app.answerPlaceholder}
         aria-label={m.app.answerLabel}

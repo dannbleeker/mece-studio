@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { splitCheckPrompt } from '@/domain/aiPrompts';
 import { EXAMPLE_TREES } from '@/domain/examples';
@@ -12,7 +12,7 @@ import { useStore } from '@/store';
 import { Inspector } from './Inspector';
 
 vi.mock('@/services/download', () => ({
-  copyToClipboard: vi.fn(),
+  copyToClipboard: vi.fn(async () => true),
   downloadText: vi.fn(),
   downloadDataUrl: vi.fn(),
 }));
@@ -398,6 +398,17 @@ describe('Inspector', () => {
       })
     );
     expect(splitOf(s().doc, rootId)?.order).toBe('time');
+  });
+
+  it('shows the restored text after an undo, not what the field last held', () => {
+    const rootId = selectRoot();
+    s().setDetail(rootId, 'first note');
+    render(<Inspector />);
+    act(() => s().setDetail(rootId, 'second note'));
+    expect(screen.getByDisplayValue('second note')).toBeTruthy();
+    act(() => s().undo());
+    expect(screen.getByDisplayValue('first note')).toBeTruthy();
+    expect(screen.queryByDisplayValue('second note')).toBeNull();
   });
 
   it('surfaces a coaching advisory for a bare-topic branch', () => {

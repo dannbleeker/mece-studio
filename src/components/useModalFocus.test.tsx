@@ -30,6 +30,19 @@ describe('useModalFocus', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps focus where the user put it when the parent re-renders', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<Dialog onClose={first} />);
+    const field = screen.getByRole('button', { name: 'last' });
+    field.focus();
+    rerender(<Dialog onClose={second} />); // an inline onClose is new every time
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it('traps Tab within the dialog', () => {
     render(<Dialog onClose={vi.fn()} />);
     const buttons = screen.getAllByRole('button');

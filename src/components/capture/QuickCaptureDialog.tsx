@@ -22,7 +22,7 @@ export function QuickCaptureDialog({ onClose }: { onClose: () => void }) {
   const select = useStore((s) => s.select);
 
   const parentId = selectedId ?? doc.rootId;
-  const parentLabel = doc.nodes[parentId]?.label ?? m.app.quickAddParentFallback;
+  const parentLabel = doc.nodes[parentId]?.label || m.app.quickAddParentFallback;
   const [text, setText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
