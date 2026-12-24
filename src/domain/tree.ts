@@ -1,6 +1,7 @@
 import { createNode, createSplit } from './factory';
 import { pruneLinks } from './links';
 import { evidenceDate, statusLogOf } from './provenance';
+import { oneLine } from './text';
 import type {
   DecompositionType,
   EvidenceItem,
@@ -309,7 +310,7 @@ export function renameNode(doc: IssueTreeDoc, nodeId: NodeId, raw: string): Issu
   // A label is one line of text: it becomes a heading, a bullet, a table cell and
   // a tab name, and a line break would split every one of them. Spaces alone are
   // no label at all, so they fall back to the "untitled" placeholder.
-  const label = raw.trim().replace(/\s*\n\s*/g, ' ');
+  const label = oneLine(raw);
   // no-op edits don't churn undo history
   return patchNode(doc, nodeId, (node) => (node.label === label ? null : { ...node, label }));
 }

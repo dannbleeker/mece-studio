@@ -5,7 +5,7 @@ Notable changes to MECE Studio. Newest first. (Open items live in `NEXT_STEPS.md
 ## [Unreleased]
 
 ### Security
-- **A tree from a file, a link or a paste is checked field by field.** Only the overall shape used to be checked, so one node with a missing list or a wrong type crashed the canvas, and because the tree was saved first, it crashed again on every later load. `sanitizeDoc` (`domain/sanitize.ts`) now drops what can't be used and refuses a tree that can't be repaired without guessing.
+- **A tree from a file, a link or a paste is checked field by field.** Only the overall shape used to be checked, so one node with a missing list or a wrong type crashed the canvas, and because the tree was saved first, it crashed again on every later load. `sanitizeDoc` (`domain/sanitize.ts`) now drops what can't be used and refuses a tree that can't be repaired without guessing. It also reads any label in linear time: one holding a very long run of spaces used to freeze the app, again on every load.
 - **The published page carries a content security policy.** Scripts load only from the app itself and nothing can call out to another site, so text from someone else's tree has nowhere to go even if it reached the page. Build only, and covered by an end-to-end test that runs every export under it.
 - **The SVG export cleaner closes three gaps.** Prefixed tags (`<svg:script>`), links with a split scheme (`java&#10;script:`) and animations that write a link after load are now removed too.
 - **CI runs with a read-only token.** The workflow that runs pull-request code had the repository's default permissions.

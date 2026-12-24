@@ -28,10 +28,10 @@ interface OutlineItem {
 /** Strip a label of our own export annotations and collapse whitespace. */
 function cleanLabel(text: string): string {
   return text
-    .replace(/\s*_\[.*\]_\s*$/, '') // trailing MECE note: _[segment · ME:… · CE:…]_
+    .replace(/\s+/g, ' ') // first, so the patterns below never cross a long run of spaces
+    .replace(/\s*_\[(?:(?!_\[).)*\]_\s*$/, '') // trailing MECE note: _[segment · ME:… · CE:…]_
     .replace(/\s+— [✓✗⊘◆] .*$/, '') // trailing status: — ✓ supported, High priority
-    .replace(/\s+_\([-−]?\d.*\)_\s*$/, '') // trailing value: _(12 M DKK)_
-    .replace(/\s+/g, ' ')
+    .replace(/\s+_\([-−]?\d(?:(?!_\().)*\)_\s*$/, '') // trailing value: _(12 M DKK)_
     .trim();
 }
 

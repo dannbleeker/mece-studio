@@ -17,6 +17,7 @@ import { DECOMPOSITION_TYPES } from './constants';
 import { explainsOf, factsOf } from './diagnosis';
 import { linksOf, pruneLinks } from './links';
 import { isTimestamp, statusLogOf } from './provenance';
+import { oneLine } from './text';
 import { isStrictTree } from './tree';
 import {
   asLocaleCode,
@@ -104,10 +105,7 @@ function cleanNode(id: string, raw: Raw): IssueNode {
   const explains = explainsOf(node);
   return withFields(raw, {
     id,
-    label:
-      textOrNone(raw.label)
-        ?.trim()
-        .replace(/\s*\n\s*/g, ' ') ?? '',
+    label: oneLine(textOrNone(raw.label) ?? ''),
     detail: textOrNone(raw.detail),
     status: oneOf(['open', 'supported', 'refuted', 'parked'], raw.status) ?? 'open',
     priority: impact && ease ? { impact, ease } : undefined,

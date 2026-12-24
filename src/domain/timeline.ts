@@ -7,8 +7,8 @@
 // Tuesday" update without retyping it. Pure, and read only through the
 // validating readers, because every field here can arrive from a file.
 import type { EditorMessages } from '@/i18n/types';
-import { oneLine } from './export';
 import { dayToTime, evidenceDate, safeUrl, statusLogOf } from './provenance';
+import { oneLine } from './text';
 import { childrenOf } from './tree';
 import type { EvidenceItem, IssueTreeDoc, NodeId, StatusChange } from './types';
 

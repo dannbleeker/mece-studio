@@ -3,6 +3,7 @@ import { explainsOf, factsOf } from './diagnosis';
 import { linksOf } from './links';
 import { priorityBand } from './priority';
 import { evidenceDate, safeUrl, statusLogOf } from './provenance';
+import { oneLine } from './text';
 import { childrenOf, splitOf } from './tree';
 import type { EvidenceItem, IssueNode, IssueTreeDoc, NodeId, NodeStatus } from './types';
 
@@ -34,9 +35,6 @@ export function metaTag(node: IssueNode, m: EditorMessages): string {
   }
   return parts.length > 0 ? ` — ${parts.join(', ')}` : '';
 }
-
-/** Free text that may span lines, folded onto one so it can't break the outline. */
-export const oneLine = (text: string): string => text.trim().replace(/\s*\n\s*/g, ' ');
 
 /**
  * A node's value and status/priority as they follow its label in the outline.

@@ -26,8 +26,8 @@ export interface SynthLine {
 function stripEmphasis(s: string): string {
   return s
     .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/_\(([^)]*)\)_/g, '($1)')
-    .replace(/_\[([^\]]*)\]_/g, '[$1]');
+    .replace(/_\(((?:(?!_\()[^)])*)\)_/g, '($1)')
+    .replace(/_\[((?:(?!_\[)[^\]])*)\]_/g, '[$1]');
 }
 
 /**

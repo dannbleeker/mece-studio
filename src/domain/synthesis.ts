@@ -1,9 +1,9 @@
 import type { EditorMessages } from '@/i18n/types';
 import { explainsOf, factsOf } from './diagnosis';
-import { oneLine } from './export';
 import { priorityBand, priorityScore } from './priority';
 import { rollUpValue } from './rollup';
 import { sensitivity } from './sensitivity';
+import { oneLine } from './text';
 import { childrenOf, splitOf } from './tree';
 import type { IssueNode, IssueTreeDoc, NodeId, Split } from './types';
 
