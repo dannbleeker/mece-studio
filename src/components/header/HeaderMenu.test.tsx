@@ -65,4 +65,17 @@ describe('HeaderMenu', () => {
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole('button', { name: 'Alpha' })).toBeNull();
   });
+
+  it('hands focus back to the trigger when closed or used from the keyboard', () => {
+    setup();
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    fireEvent.click(trigger);
+    screen.getByRole('button', { name: 'Alpha' }).focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    screen.getByRole('button', { name: 'Alpha' }).focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha' }), { detail: 0 });
+    expect(document.activeElement).toBe(trigger);
+  });
 });

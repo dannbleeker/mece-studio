@@ -58,7 +58,7 @@ export function StartHome({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') onBuild(question);
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) onBuild(question);
             }}
             placeholder={m.start.questionPlaceholder}
             aria-label={m.start.questionLabel}

@@ -34,6 +34,7 @@ export function HeaderMenu({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -41,7 +42,9 @@ export function HeaderMenu({
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      trigger.current?.focus();
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -54,6 +57,7 @@ export function HeaderMenu({
   return (
     <div ref={ref} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
@@ -75,7 +79,10 @@ export function HeaderMenu({
                 key={it.key}
                 type="button"
                 disabled={it.disabled}
-                onClick={() => {
+                onClick={(e) => {
+                  // The item is about to go. From the keyboard (`detail` 0) focus goes
+                  // back to the trigger, so a dialog this opens can return it there.
+                  if (e.detail === 0) trigger.current?.focus();
                   it.onClick();
                   setOpen(false);
                 }}

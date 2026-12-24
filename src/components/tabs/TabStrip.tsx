@@ -99,7 +99,7 @@ export function TabStrip() {
               type="button"
               onClick={() => closeTab(id)}
               aria-label={m.app.closeTab({ name })}
-              className="rounded px-1 text-neutral-400 opacity-0 transition hover:bg-neutral-200 hover:text-neutral-700 focus-visible:opacity-100 group-hover:opacity-100"
+              className="rounded px-1 text-neutral-400 opacity-0 transition hover:bg-neutral-200 hover:text-neutral-700 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             >
               ✕
             </button>

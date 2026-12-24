@@ -627,7 +627,7 @@ export function Inspector() {
                             updateEvidence(selectedId, e.id, { summary: next });
                           }}
                           onKeyDown={(ev) => {
-                            if (ev.key === 'Enter') {
+                            if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) {
                               ev.preventDefault();
                               ev.currentTarget.blur();
                             }

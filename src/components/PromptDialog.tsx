@@ -50,7 +50,7 @@ export function PromptDialog({
         placeholder={placeholder}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') submit();
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
         }}
         className="mt-3 w-full rounded-md border border-neutral-300 px-2 py-1.5 text-[13px] text-neutral-800 focus:border-[#3f6fb0] focus:outline-none"
       />
