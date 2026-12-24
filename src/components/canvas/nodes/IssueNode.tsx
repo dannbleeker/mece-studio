@@ -149,7 +149,8 @@ export function IssueNode({ id, data }: NodeProps<IssueFlowNode>) {
           className="nodrag nopan min-h-0 w-full flex-1 resize-none rounded border border-[#3f6fb0] bg-white px-1 py-0.5 font-medium text-[13px] text-neutral-800 leading-snug focus:outline-none"
           onBlur={(e) => commit(id, e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            // Enter also confirms an IME candidate; that one isn't ours.
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               commit(id, e.currentTarget.value);
             } else if (e.key === 'Escape') {
@@ -253,7 +254,7 @@ export function IssueNode({ id, data }: NodeProps<IssueFlowNode>) {
         type="button"
         title={m.canvas.addChildTitle}
         aria-label={m.canvas.addChildLabel}
-        className={`nodrag absolute top-1/2 -right-2.5 z-10 -translate-y-1/2 rounded-full border border-neutral-300 bg-white px-1.5 py-px font-medium text-[11px] leading-none shadow-sm transition-opacity hover:border-[#3f6fb0] hover:text-[#3f6fb0] focus-visible:opacity-100 ${selected ? 'text-[#3f6fb0] opacity-100' : 'text-neutral-500 opacity-0 group-hover:opacity-100'}`}
+        className={`nodrag absolute top-1/2 -right-2.5 z-10 -translate-y-1/2 rounded-full border border-neutral-300 bg-white px-1.5 py-px font-medium text-[11px] leading-none shadow-sm transition-opacity hover:border-[#3f6fb0] hover:text-[#3f6fb0] focus-visible:opacity-100 ${selected ? 'text-[#3f6fb0] opacity-100' : 'pointer-events-none text-neutral-500 opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}
         onClick={(e) => {
           e.stopPropagation();
           addChildAndEdit();

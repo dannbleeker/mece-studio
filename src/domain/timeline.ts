@@ -8,6 +8,7 @@
 // validating readers, because every field here can arrive from a file.
 import type { EditorMessages } from '@/i18n/types';
 import { dayToTime, evidenceDate, safeUrl, statusLogOf } from './provenance';
+import { oneLine } from './text';
 import { childrenOf } from './tree';
 import type { EvidenceItem, IssueTreeDoc, NodeId, StatusChange } from './types';
 
@@ -58,18 +59,25 @@ export function eventsSince(doc: IssueTreeDoc, since: number): TimelineEvent[] {
 }
 
 /**
- * A pasteable Markdown update: what changed since `since`, grouped by node in
+ * A pasteable Markdown update: what changed since `since` (`null`: from the start), grouped by node in
  * tree order, each node with its current status. Empty string when nothing
  * changed, so the caller can say so instead of copying a heading alone.
  */
-export function changesMarkdown(doc: IssueTreeDoc, since: number, m: EditorMessages): string {
-  const events = eventsSince(doc, since);
+export function changesMarkdown(
+  doc: IssueTreeDoc,
+  since: number | null,
+  m: EditorMessages
+): string {
+  const events = since === null ? timelineEvents(doc) : eventsSince(doc, since);
   if (events.length === 0) return '';
   const byNode = new Map<NodeId, TimelineEvent[]>();
   for (const e of events) byNode.set(e.nodeId, [...(byNode.get(e.nodeId) ?? []), e]);
 
   const lines = [
-    m.exports.changesHeading({ since, question: doc.nodes[doc.rootId]?.label ?? '' }),
+    m.exports.changesHeading({
+      question: doc.nodes[doc.rootId]?.label || m.content.untitledTree,
+      ...(since === null ? {} : { since }),
+    }),
     '',
   ];
   const order: NodeId[] = [];
@@ -91,7 +99,7 @@ export function changesMarkdown(doc: IssueTreeDoc, since: number, m: EditorMessa
             at: e.change.at,
             from: e.change.from,
             to: e.change.to,
-            ...(e.change.reason ? { reason: e.change.reason } : {}),
+            ...(e.change.reason ? { reason: oneLine(e.change.reason) } : {}),
           })}`
         );
       } else {
@@ -99,11 +107,11 @@ export function changesMarkdown(doc: IssueTreeDoc, since: number, m: EditorMessa
         const day = evidenceDate(e.evidence);
         lines.push(
           `  - ${m.exports.changesEvidence({
-            summary: e.evidence.summary,
+            summary: oneLine(e.evidence.summary),
             supports: e.evidence.supports,
             strength: e.evidence.strength,
             ...(day ? { day } : {}),
-            ...(e.evidence.author ? { author: e.evidence.author } : {}),
+            ...(e.evidence.author ? { author: oneLine(e.evidence.author) } : {}),
             ...(url ? { url } : {}),
           })}`
         );

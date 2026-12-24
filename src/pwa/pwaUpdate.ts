@@ -9,14 +9,6 @@ let registered = false;
 let cachedUpdateSW: (() => Promise<void>) | null = null;
 
 /**
- * Canonical "New version… Refresh now" prompt. Shared by the plugin's
- * onNeedRefresh callback and the manual-check already-waiting branch.
- *
- * This module runs outside React (it registers the service worker before the
- * app mounts), so it can't read the catalogue from context — the caller passes
- * it in, which also keeps the wording out of the PWA plumbing.
- */
-/**
  * How long to wait for the new worker to take over before reloading regardless.
  * Long enough for a normal activation, short enough that the click still feels
  * like it did something.
@@ -56,6 +48,14 @@ const reloadWhenWorkerTakesOver = (): void => {
   setTimeout(reload, RELOAD_FALLBACK_MS);
 };
 
+/**
+ * Canonical "New version… Refresh now" prompt. Shared by the plugin's
+ * onNeedRefresh callback and the manual-check already-waiting branch.
+ *
+ * This module runs outside React (it registers the service worker before the
+ * app mounts), so it can't read the catalogue from context — the caller passes
+ * it in, which also keeps the wording out of the PWA plumbing.
+ */
 const showUpdateAvailableToast = (m: CoreMessages): void => {
   const refresh = cachedUpdateSW;
   showToast('info', m.app.updateAvailable, {

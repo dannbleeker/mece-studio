@@ -54,6 +54,9 @@ export const canvas = {
    */
   exportFailed: 'Could not finish that export. If you are offline, try again once you reconnect.',
 
+  /** The browser refused the clipboard (blocked permission, or not a secure page). */
+  copyFailed: 'Could not copy. Allow clipboard access for this site, then try again.',
+
   /** Top-left toolbar: search, and collapse / expand the whole tree. */
   findPlaceholder: 'Find…',
   findLabel: 'Find nodes',

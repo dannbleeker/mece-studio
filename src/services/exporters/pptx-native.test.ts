@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { toFlow } from '@/components/canvas/projection';
 import { createDoc, createEvidence } from '@/domain/factory';
+import { addLink } from '@/domain/links';
 import { recomputeMece } from '@/domain/mece';
 import {
   addChild,
   addEvidence,
+  childrenOf,
   setDecomposition,
   setDimension,
   setNodeValue,
@@ -41,6 +43,14 @@ describe('pptx-native layout', () => {
     const shapes = layoutPptxShapes(nodes, edges, { hasHeader: false }, en);
     expect(shapes.nodes).toHaveLength(nodes.length); // root + 2
     expect(shapes.lines).toHaveLength(edges.length); // 2
+  });
+
+  it('marks a combined-cause overlay so it is not drawn as a branch', () => {
+    const { doc, revenueId } = sample();
+    const costs = childrenOf(doc, doc.rootId)[1]?.id ?? doc.rootId;
+    const { nodes, edges } = toFlow(addLink(doc, { id: 'l1', a: revenueId, b: costs }));
+    const { lines } = layoutPptxShapes(nodes, edges, { hasHeader: false }, en);
+    expect(lines.map((l) => l.link)).toEqual([false, false, true]);
   });
 
   it('scales every box inside the slide content area', () => {

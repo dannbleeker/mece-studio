@@ -8,7 +8,14 @@ import {
   setOperator,
   splitOf,
 } from '../domain/tree';
-import { docName, loadDocById, saveDocById, saveLibrary } from '../services/storage';
+import {
+  docName,
+  loadDocById,
+  loadUserTemplates,
+  saveDocById,
+  saveLibrary,
+  saveUserTemplates,
+} from '../services/storage';
 import { useStore } from './index';
 
 function makeLocalStorage(): Storage {
@@ -604,5 +611,89 @@ describe('library index persistence — two windows', () => {
     expect(s().library.map((e) => e.id)).toContain(open);
     expect(persistedIds()).toContain(open);
     expect(loadDocById(open)).not.toBeNull();
+  });
+});
+
+describe('what the store writes, and what it leaves alone', () => {
+  it('keeps the date a file carries, and starts the clock for a tree without one', () => {
+    s().openDoc({ ...createDoc('From a file', 0), createdAt: 1234 });
+    expect(s().doc.createdAt).toBe(1234);
+    s().openDoc(createDoc('From an example', 0));
+    expect(s().doc.createdAt).toBeGreaterThan(1234);
+  });
+
+  it('does not store the placeholder tree when a setting changes with nothing open', () => {
+    s().deleteDoc(s().activeId);
+    const before = localStorage.length;
+    const placeholder = s().doc.id;
+    s().setSettings({ formulaTolerance: 0.02 });
+    expect(loadDocById(placeholder)).toBeNull();
+    // Only the settings themselves were written.
+    expect(localStorage.length).toBeLessThanOrEqual(before + 1);
+  });
+
+  it('says when the browser refuses a write, until one goes through again', () => {
+    const real = localStorage.setItem;
+    localStorage.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+    s().addChild(s().doc.rootId, 'Not stored');
+    expect(s().saveFailed).toBe(true);
+    const listed = s().library.length;
+    s().duplicateDoc(s().activeId);
+    expect(s().library).toHaveLength(listed); // no entry for a copy that doesn't exist
+    localStorage.setItem = real;
+    s().addChild(s().doc.rootId, 'Stored');
+    expect(s().saveFailed).toBe(false);
+  });
+
+  it('puts a rename of the open tree on the undo stack', () => {
+    const original = docName(s().doc, '');
+    s().addChild(s().doc.rootId, 'A');
+    s().renameDoc(s().activeId, 'Renamed from Start');
+    s().undo();
+    expect(docName(s().doc, '')).toBe(original);
+    expect(childrenOf(s().doc, s().doc.rootId)).toHaveLength(1); // only the rename went
+  });
+
+  it('closing a tab skips a neighbour that cannot be read back', () => {
+    s().newDoc('Second');
+    s().newDoc('Third');
+    const [first, second, third] = s().openTabs as [string, string, string];
+    s().switchDoc(second);
+    localStorage.removeItem(`mece-studio:doc:${third}`);
+    s().closeTab(second);
+    expect(s().activeId).toBe(first);
+    expect(s().view).toBe('workspace');
+  });
+
+  it('gives a tree its tab back when it is reopened after its tab was closed', () => {
+    const only = s().activeId;
+    s().closeTab(only);
+    expect(s().openTabs).toEqual([]);
+    s().switchDoc(only);
+    s().newDoc('Another');
+    expect(s().openTabs).toContain(only);
+  });
+
+  it('keeps a template that another window saved', () => {
+    const theirs = { id: 't1', name: 'Theirs', doc: createDoc('Theirs', 0) };
+    saveUserTemplates([theirs]);
+    s().saveAsTemplate('Mine');
+    expect(loadUserTemplates().map((t) => t.name)).toEqual(['Theirs', 'Mine']);
+    s().deleteTemplate('t1');
+    expect(loadUserTemplates().map((t) => t.name)).toEqual(['Mine']);
+  });
+
+  it('locating a node inside a folded branch opens the branch', () => {
+    const root = s().doc.rootId;
+    s().addChild(root, 'Branch');
+    const branch = childrenOf(s().doc, root)[0]?.id as string;
+    s().addChild(branch as never, 'Leaf');
+    const leaf = childrenOf(s().doc, branch as never)[0]?.id as never;
+    s().toggleCollapse(branch as never);
+    s().locate(leaf);
+    expect(s().doc.nodes[branch as never]?.collapsed).toBeUndefined();
+    expect(s().selectedId).toBe(leaf);
   });
 });

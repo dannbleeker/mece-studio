@@ -13,10 +13,10 @@ import type { CauseLink, IssueTreeDoc, NodeId } from './types';
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /**
- * The document's links, in the user's order: malformed entries, links to a
- * node that no longer exists, self-links and repeated pairs are dropped.
+ * The document's links, in the user's order: malformed entries, links to the
+ * root or to a node that no longer exists, self-links and repeated pairs are dropped.
  */
-export function linksOf(doc: Pick<IssueTreeDoc, 'links' | 'nodes'>): CauseLink[] {
+export function linksOf(doc: Pick<IssueTreeDoc, 'links' | 'nodes' | 'rootId'>): CauseLink[] {
   const raw: unknown = doc.links;
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -25,7 +25,8 @@ export function linksOf(doc: Pick<IssueTreeDoc, 'links' | 'nodes'>): CauseLink[]
     if (typeof v !== 'object' || v === null) continue;
     const l = v as Record<string, unknown>;
     if (typeof l.id !== 'string' || typeof l.a !== 'string' || typeof l.b !== 'string') continue;
-    if (l.a === l.b || !doc.nodes[l.a as NodeId] || !doc.nodes[l.b as NodeId]) continue;
+    if (l.a === doc.rootId || l.b === doc.rootId) continue;
+    if (l.a === l.b || !Object.hasOwn(doc.nodes, l.a) || !Object.hasOwn(doc.nodes, l.b)) continue;
     const key = pairKey(l.a, l.b);
     if (seen.has(key)) continue;
     seen.add(key);

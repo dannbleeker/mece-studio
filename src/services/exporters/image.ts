@@ -51,11 +51,13 @@ interface CaptureConfig {
  * recipe) and locate the viewport element. Returns `null` when the viewport
  * isn't mounted.
  */
-function captureConfig(nodes: Node[]): CaptureConfig | null {
+export function captureConfig(nodes: Node[]): CaptureConfig | null {
   const bounds = getNodesBounds(nodes);
   const width = Math.max(640, Math.min(2600, Math.round(bounds.width + 160)));
   const height = Math.max(480, Math.min(2600, Math.round(bounds.height + 160)));
-  const { x, y, zoom } = getViewportForBounds(bounds, width, height, 0.5, 2, 0.12);
+  // The frame is capped, so a large tree has to shrink into it. The floor only
+  // guards against a zero zoom; a higher one would crop the tree's edges off.
+  const { x, y, zoom } = getViewportForBounds(bounds, width, height, 0.01, 2, 0.12);
   const viewport = document.querySelector<HTMLElement>('.react-flow__viewport');
   if (!viewport) return null;
   return {

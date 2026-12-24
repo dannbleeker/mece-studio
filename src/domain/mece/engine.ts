@@ -126,7 +126,7 @@ const OTHER_PHRASE = /(?:^|\s)everything\s+else(?:\s|$)/iu;
 function wordTokens(label: string): string[] {
   return label
     .normalize('NFC')
-    .toLocaleLowerCase()
+    .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 }
@@ -224,7 +224,7 @@ const AXIS_PHRASE = /^(?:by|per)\s+(\p{L}[\p{L}-]{2,})/iu;
 
 function axisMarker(label: string): string | null {
   const m = AXIS_PHRASE.exec(label.normalize('NFC').trim());
-  return m?.[1] ? m[1].toLocaleLowerCase() : null;
+  return m?.[1] ? m[1].toLowerCase() : null;
 }
 
 /**
@@ -408,7 +408,9 @@ function differsByNegatingPrefix(base: string[], neg: string[]): boolean {
 function readsAsComplement(a: string, b: string): boolean {
   const ta = wordTokens(a);
   const tb = wordTokens(b);
-  if ([...ta, ...tb].some((t) => NEGATION_WORDS.has(t))) return true;
+  // One side has to negate the other: "No budget / No time" is two topics.
+  const negates = (tokens: string[]) => tokens.some((t) => NEGATION_WORDS.has(t));
+  if (negates(ta) !== negates(tb)) return true;
   if (differsByNegatingPrefix(ta, tb) || differsByNegatingPrefix(tb, ta)) return true;
   const sa = new Set(ta);
   const sb = new Set(tb);

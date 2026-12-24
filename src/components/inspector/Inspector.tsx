@@ -1,11 +1,13 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CHECK_STATE_COLOR, CHECK_STATE_GLYPH } from '@/components/checkColors';
+import { useCopy } from '@/components/useCopy';
 import { advisoriesFor } from '@/domain/advisories';
 import { decomposePrompt, splitCheckPrompt } from '@/domain/aiPrompts';
 import { DECOMPOSITION_TYPES } from '@/domain/constants';
 import { priorityBand } from '@/domain/priority';
 import { rollUpValue } from '@/domain/rollup';
 import { sensitivity } from '@/domain/sensitivity';
+import { oneLine } from '@/domain/text';
 import { splitOf } from '@/domain/tree';
 import type {
   CheckResult,
@@ -19,7 +21,6 @@ import type {
 } from '@/domain/types';
 import { renderAdvisory, renderMece } from '@/i18n/render';
 import { useEditorMessages } from '@/i18n/useEditorMessages';
-import { copyToClipboard } from '@/services/download';
 import { useStore } from '@/store';
 import { CombinedCauses } from './CombinedCauses';
 import { EvidenceProvenance } from './EvidenceProvenance';
@@ -76,6 +77,7 @@ function MeceRow({ label, result }: { label: string; result: CheckResult }) {
 
 export function Inspector() {
   const m = useEditorMessages();
+  const copy = useCopy();
   const doc = useStore((s) => s.doc);
   const selectedId = useStore((s) => s.selectedId);
   const selectedIds = useStore((s) => s.selectedIds);
@@ -104,6 +106,7 @@ export function Inspector() {
   const [evidenceDraft, setEvidenceDraft] = useState('');
   const [draftStrength, setDraftStrength] = useState<EvidenceStrength>('indicative');
   const [aiPaste, setAiPaste] = useState('');
+  const unitRef = useRef<HTMLInputElement>(null);
 
   // Coaching advisories for the selected node (never MECE findings — see advisories.ts).
   const nodeAdvisories = useMemo(
@@ -127,6 +130,9 @@ export function Inspector() {
       ? sp.mece.exclusive.state === 'warn' || sp.mece.exhaustive.state === 'warn'
       : false;
     setTab(fl ? 'logic' : 'issue');
+    // A half-typed draft belongs to the node it was typed for, not the next one.
+    setEvidenceDraft('');
+    setAiPaste('');
   }, [selectedId]);
 
   if (!selectedId || !node) {
@@ -223,7 +229,7 @@ export function Inspector() {
                 {isRoot ? m.inspector.keyQuestionLabel : m.inspector.issueLabel}
               </span>
               <textarea
-                key={selectedId}
+                key={`${selectedId}-label-${node.label}`}
                 defaultValue={node.label}
                 rows={2}
                 className={`resize-none ${INPUT_CLS}`}
@@ -236,7 +242,7 @@ export function Inspector() {
             <label className="flex flex-col gap-1">
               <span className={LABEL_CLS}>{m.inspector.notesLabel}</span>
               <textarea
-                key={`${selectedId}-detail`}
+                key={`${selectedId}-detail-${node.detail ?? ''}`}
                 defaultValue={node.detail ?? ''}
                 rows={2}
                 placeholder={m.inspector.notesPlaceholder}
@@ -252,6 +258,7 @@ export function Inspector() {
                   <button
                     key={st}
                     type="button"
+                    aria-pressed={node.status === st}
                     className={`rounded px-2 py-0.5 text-[11px] capitalize ${
                       node.status === st
                         ? STATUS_ACTIVE[st]
@@ -267,7 +274,7 @@ export function Inspector() {
 
             <StatusHistory node={node} />
             {!isRoot && <HypothesisTests node={node} />}
-            {!isRoot && <CombinedCauses node={node} />}
+            {!isRoot && <CombinedCauses key={node.id} node={node} />}
 
             <section className="flex flex-col gap-2 border-neutral-100 border-t pt-3">
               <div className="flex items-center justify-between">
@@ -304,6 +311,7 @@ export function Inspector() {
                         <button
                           key={ea}
                           type="button"
+                          aria-pressed={active}
                           aria-label={m.inspector.priorityCellLabel({
                             impact: m.enums.level[imp],
                             ease: m.enums.level[ea],
@@ -495,7 +503,7 @@ export function Inspector() {
                     type="button"
                     className="self-start text-[11px] text-[#3f6fb0] hover:underline"
                     title={m.inspector.splitCheckTitle}
-                    onClick={() => void copyToClipboard(splitCheckPrompt(doc, selectedId, m))}
+                    onClick={() => copy(splitCheckPrompt(doc, selectedId, m))}
                   >
                     {m.inspector.splitCheckAction}
                   </button>
@@ -557,7 +565,7 @@ export function Inspector() {
                 type="button"
                 className="self-start text-[11px] text-[#3f6fb0] hover:underline"
                 title={m.inspector.aiPromptTitle}
-                onClick={() => void copyToClipboard(decomposePrompt(doc, selectedId, m))}
+                onClick={() => copy(decomposePrompt(doc, selectedId, m))}
               >
                 {m.inspector.aiPromptAction}
               </button>
@@ -610,6 +618,7 @@ export function Inspector() {
                           {e.supports ? '✓' : '✗'}
                         </button>
                         <input
+                          key={e.summary}
                           defaultValue={e.summary}
                           aria-label={m.inspector.evidenceTextLabel}
                           className="min-w-0 flex-1 rounded-sm border border-transparent bg-transparent px-1 py-0.5 text-neutral-700 leading-snug hover:border-neutral-200 focus:border-[#3f6fb0] focus:bg-white focus:outline-none"
@@ -622,7 +631,7 @@ export function Inspector() {
                             updateEvidence(selectedId, e.id, { summary: next });
                           }}
                           onKeyDown={(ev) => {
-                            if (ev.key === 'Enter') {
+                            if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) {
                               ev.preventDefault();
                               ev.currentTarget.blur();
                             }
@@ -633,6 +642,7 @@ export function Inspector() {
                             <button
                               key={st}
                               type="button"
+                              aria-pressed={e.strength === st}
                               title={m.enums.evidenceStrength[st]}
                               aria-label={m.inspector.strengthOptionLabel({
                                 strength: m.enums.evidenceStrength[st],
@@ -678,6 +688,7 @@ export function Inspector() {
                 <button
                   key={st}
                   type="button"
+                  aria-pressed={draftStrength === st}
                   className={`rounded px-1.5 py-0.5 text-[10px] capitalize ${
                     draftStrength === st
                       ? 'bg-[#3f6fb0] text-white'
@@ -721,7 +732,7 @@ export function Inspector() {
             <span className={LABEL_CLS}>{m.inspector.valueLabel}</span>
             <div className="flex gap-1.5">
               <input
-                key={`${selectedId}-value`}
+                key={`${selectedId}-value-${node.value?.amount ?? ''}`}
                 type="number"
                 defaultValue={node.value?.amount ?? ''}
                 placeholder={m.inspector.amountPlaceholder}
@@ -729,17 +740,22 @@ export function Inspector() {
                 onBlur={(e) => {
                   const raw = e.target.value.trim();
                   const amount = Number(raw);
-                  setAmount(selectedId, raw === '' || Number.isNaN(amount) ? undefined : amount);
+                  const cleared = raw === '' || Number.isNaN(amount);
+                  setAmount(selectedId, cleared ? undefined : amount);
+                  // A unit typed first had no amount to attach to; attach it now.
+                  const unit = oneLine(unitRef.current?.value ?? '');
+                  if (!cleared && unit && !node.value?.unit) setUnit(selectedId, unit);
                 }}
               />
               <input
-                key={`${selectedId}-unit`}
+                ref={unitRef}
+                key={`${selectedId}-unit-${node.value?.unit ?? ''}`}
                 type="text"
                 defaultValue={node.value?.unit ?? ''}
                 placeholder={m.inspector.unitPlaceholder}
                 title={m.inspector.unitTitle}
                 className={`w-16 ${INPUT_CLS}`}
-                onBlur={(e) => setUnit(selectedId, e.target.value.trim())}
+                onBlur={(e) => setUnit(selectedId, oneLine(e.target.value))}
               />
             </div>
             <span className="text-[11px] text-neutral-400 leading-snug">

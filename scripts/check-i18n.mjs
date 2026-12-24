@@ -232,7 +232,7 @@ if (process.argv.includes('--print-keys')) {
 // ---------------------------------------------------------------------------
 const usageFiles = filesUnder(
   USAGE_ROOTS,
-  (f) => /\.(ts|tsx)$/.test(f) && !f.includes('/locales/')
+  (f) => /\.(ts|tsx)$/.test(f) && !f.includes(`${sep}locales${sep}`)
 );
 const referenced = new Set();
 

@@ -279,6 +279,11 @@ describe('MECE rules — binary splits are only provable when worded as A / not-
     expect(binary('Above target margin', 'Below target margin').exhaustive.state).toBe('unknown');
   });
 
+  it('needs one side to be the negated one: two negations are two topics', () => {
+    expect(binary('No budget', 'No time').exclusive.state).toBe('unknown');
+    expect(binary('No budget', 'No time').exhaustive.state).toBe('unknown');
+  });
+
   it('only treats un- / non- / u- as negating prefixes, not in-', () => {
     // "in-" starts too many ordinary words ("Internet", "Income") to read as a
     // negation, so a pair that differs only by it is not taken as proof.

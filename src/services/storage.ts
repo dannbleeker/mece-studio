@@ -1,7 +1,7 @@
 import { migrateToCurrent, type RawDocument } from '@/domain/migrations';
+import { sanitizeDoc } from '@/domain/sanitize';
 import { DEFAULT_SETTINGS, type Settings } from '@/domain/settings';
-import { isStrictTree } from '@/domain/tree';
-import { asLocaleCode, type IssueTreeDoc } from '@/domain/types';
+import { asLocaleCode, type DocId, type IssueTreeDoc } from '@/domain/types';
 
 const LIBRARY_KEY = 'mece-studio:library:v1';
 const LEGACY_DOC_KEY = 'mece-studio:doc:v1';
@@ -38,23 +38,10 @@ function storage(): Storage | null {
   }
 }
 
-/** Light structural guard — enough to reject obviously stale/corrupt JSON. */
-function isDoc(value: unknown): value is IssueTreeDoc {
+function isEntry(value: unknown): value is LibraryEntry {
   if (typeof value !== 'object' || value === null) return false;
-  const d = value as Record<string, unknown>;
-  if (
-    typeof d.rootId !== 'string' ||
-    typeof d.nodes !== 'object' ||
-    d.nodes === null ||
-    typeof d.splits !== 'object' ||
-    d.splits === null
-  ) {
-    return false;
-  }
-  // The root must be a real node — a doc whose `rootId` isn't a key in `nodes` is
-  // a dead tree (empty canvas, every root-keyed op a no-op), so reject it.
-  const rootNode = (d.nodes as Record<string, unknown>)[d.rootId];
-  return typeof rootNode === 'object' && rootNode !== null;
+  const e = value as Record<string, unknown>;
+  return typeof e.id === 'string' && typeof e.name === 'string';
 }
 
 function isLibrary(value: unknown): value is Library {
@@ -64,23 +51,19 @@ function isLibrary(value: unknown): value is Library {
 }
 
 /**
- * Migrate an unvalidated, parsed value up to the current schema, then validate
- * its shape. Returns `null` for anything that isn't an object or fails the
- * structural guard after migration. This is the single seam every document
- * read — localStorage, the legacy key, saved templates, and file import —
- * passes through.
+ * Migrate an unvalidated, parsed value up to the current schema, then settle its
+ * shape. Returns `null` for anything that isn't an object or can't be made into
+ * a document. This is the single seam every document read — localStorage, the
+ * legacy key, saved templates, file import and share links — passes through.
  *
- * The tree-shape check (`isStrictTree`) is here rather than at each walker: a
- * document with a cycle or a two-parent node would spin or blow the stack in
- * the exporters and the sensitivity roll-up, none of which carry their own
- * guard. Enforcing it once at the door makes every one of them safe by
- * invariant.
+ * The checks live in `sanitizeDoc` rather than at each reader: a missing
+ * `evidence` list, a cycle or a two-parent node would throw or spin in the
+ * canvas and the exporters, none of which carry their own guard. Enforcing it
+ * once at the door makes every one of them safe by invariant.
  */
 function coerceDoc(parsed: unknown): IssueTreeDoc | null {
   if (typeof parsed !== 'object' || parsed === null) return null;
-  const migrated = migrateToCurrent(parsed as RawDocument);
-  if (!isDoc(migrated)) return null;
-  return isStrictTree(migrated) ? migrated : null;
+  return sanitizeDoc(migrateToCurrent(parsed as RawDocument));
 }
 
 /** Read a stored document by key, migrating it before its shape is trusted. */
@@ -150,7 +133,10 @@ export function docName(doc: IssueTreeDoc, fallback: string): string {
 }
 
 export function loadDocById(id: string): IssueTreeDoc | null {
-  return readDoc(docKey(id));
+  const doc = readDoc(docKey(id));
+  // The key is what the library lists. A blob claiming another id would save its
+  // edits under that one, so they'd be gone on the next load.
+  return doc && doc.id !== id ? { ...doc, id: id as DocId } : doc;
 }
 
 /** Persist one document. Returns false when the write was refused (quota, no storage). */
@@ -163,7 +149,10 @@ export function removeDocById(id: string): void {
 }
 
 export function loadLibrary(): Library | null {
-  return readJson(LIBRARY_KEY, isLibrary);
+  const library = readJson(LIBRARY_KEY, isLibrary);
+  // Drop unusable entries, not the whole index: a null here reads as "never used"
+  // and would have the caller seed a fresh library over every tree still listed.
+  return library && { activeId: library.activeId, docs: library.docs.filter(isEntry) };
 }
 
 /**
@@ -319,7 +308,7 @@ export function saveSettings(settings: Settings): void {
 /** The ids of the trees the user had open in tabs (empty/absent on first run). */
 export function loadOpenTabs(): string[] {
   const raw = readJson<unknown[]>(OPEN_TABS_KEY, Array.isArray);
-  return raw ? raw.filter((id): id is string => typeof id === 'string') : [];
+  return raw ? [...new Set(raw.filter((id): id is string => typeof id === 'string'))] : [];
 }
 
 export function saveOpenTabs(ids: string[]): void {
@@ -345,10 +334,13 @@ function isTemplateShape(v: unknown): v is { id: string; name: string; doc: unkn
  * empty; the first real `SCHEMA_VERSION` bump would have loaded every saved
  * template at the old schema and treated it as current. A template that can't be
  * coerced is dropped rather than surfaced as a broken tile.
+ *
+ * `fallback` is the answer when nothing readable is stored: a window without
+ * storage passes its in-memory list, so it still behaves.
  */
-export function loadUserTemplates(): UserTemplate[] {
+export function loadUserTemplates(fallback: UserTemplate[] = []): UserTemplate[] {
   const raw = readJson<unknown[]>(USER_TEMPLATES_KEY, Array.isArray);
-  if (!raw) return [];
+  if (!raw) return fallback;
   const out: UserTemplate[] = [];
   for (const entry of raw) {
     if (!isTemplateShape(entry)) continue;

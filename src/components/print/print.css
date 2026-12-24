@@ -1,34 +1,36 @@
 /*
  * Print rules for the issue-tree print preview.
  *
- * On screen the preview is just an overlay; when printing we hide the whole app
- * and show only the `.print-area` (the paper), so File → Print from the preview
- * yields a clean tree document with no app chrome.
+ * On screen the preview is an overlay on <body>. When printing, everything
+ * beside it is removed and the overlay goes back to normal page flow: a fixed,
+ * scrolling box prints as exactly one page and cuts off the rest of the tree.
+ * Every rule hangs on the overlay being open, so printing the app without it
+ * still prints the app.
  */
 @media print {
-  body {
+  body:has(> .print-overlay) {
     background: #fff;
   }
-  /* Hide everything, then reveal only the print area and its contents. */
-  body * {
-    visibility: hidden;
+  body:has(> .print-overlay) > :not(.print-overlay) {
+    display: none;
   }
-  .print-area,
-  .print-area * {
-    visibility: visible;
+  /* The `body` prefix lifts specificity above the utility classes on the
+     elements, so no !important is needed. */
+  body > .print-overlay {
+    position: static;
+    display: block;
+    background: none;
   }
-  .print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-height: none;
+  body .print-scroll {
     overflow: visible;
+    padding: 0;
+  }
+  body .print-area {
+    max-width: none;
     padding: 0;
     box-shadow: none;
   }
-  /* Toolbar / controls never print. The `body` prefix lifts specificity above
-     the utility classes on the element, so no !important is needed. */
+  /* Toolbar / controls never print. */
   body .print-hide {
     display: none;
   }

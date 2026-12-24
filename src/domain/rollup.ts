@@ -22,5 +22,6 @@ export function rollUpValue(doc: IssueTreeDoc, nodeId: NodeId): number | undefin
   if (split?.decomposition !== 'formula') return undefined;
   const values = childrenOf(doc, nodeId).map((c) => c.value?.amount);
   if (values.length === 0 || values.some((v) => v === undefined)) return undefined;
-  return combineValues(values as number[], split.operator);
+  // 0.1 + 0.2 should fill the field with 0.3, not 0.30000000000000004.
+  return Number(combineValues(values as number[], split.operator).toPrecision(12));
 }

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/locales/en';
+import { addFact, setExplains, setKillTest, setPrediction } from './diagnosis';
 import { toMarkdown } from './export';
-import { createDoc } from './factory';
-import { graftCaptureOutline, markdownToDoc } from './markdownImport';
-import { childrenOf } from './tree';
+import { createDoc, createEvidence } from './factory';
+import { addLink } from './links';
+import { markdownToDoc } from './markdownImport';
+import { graftCaptureOutline } from './outlineCapture';
+import { addChild, addEvidence, childrenOf, setNodeValue, setPriority, setStatus } from './tree';
 
 /** Labels of a node's children, in order. */
 function childLabels(doc: ReturnType<typeof markdownToDoc>, id: string): string[] {
@@ -57,6 +60,42 @@ describe('markdownToDoc', () => {
     expect(claim?.label).toBe('Claim');
     expect(childLabels(doc, claim?.id ?? '')).toEqual([]); // evidence line skipped
   });
+});
+
+describe('importing our own export', () => {
+  it('brings back only the branches, with clean labels, from a fully worked tree', () => {
+    let doc = createDoc('Why are page loads slow?', 0);
+    const a = addChild(doc, doc.rootId, 'Database');
+    const b = addChild(a.doc, doc.rootId, 'Network');
+    const leaf = addChild(b.doc, a.childId, 'Missing index');
+    doc = addFact(leaf.doc, { id: 'f1', dimension: 'where', is: 'EU', isNot: 'US' });
+    doc = setExplains(doc, a.childId, 'f1', 'no');
+    doc = setKillTest(doc, a.childId, 'Replay\nthe slow query');
+    doc = setPrediction(doc, a.childId, 'Load drops by half');
+    doc = setStatus(doc, a.childId, 'supported');
+    doc = setPriority(doc, a.childId, { impact: 'high', ease: 'low' });
+    doc = setNodeValue(doc, doc.rootId, { amount: 9, unit: 's' });
+    doc = setNodeValue(doc, a.childId, { amount: 1200.5, unit: 'ms (p95)' });
+    doc = setPriority(doc, b.childId, { impact: 'high', ease: 'high' });
+    doc = addEvidence(doc, a.childId, createEvidence('Slow log', true));
+    doc = addLink(doc, { id: 'l1', a: a.childId, b: b.childId, note: 'only together' });
+
+    const back = markdownToDoc(toMarkdown(doc, en), 1);
+    expect(back?.nodes[back.rootId]?.label).toBe('Why are page loads slow?');
+    expect(childLabels(back, back?.rootId ?? '')).toEqual(['Database', 'Network']);
+    const db = childrenOf(back as never, back?.rootId as never)[0]?.id ?? '';
+    expect(childLabels(back, db)).toEqual(['Missing index']);
+    expect(Object.keys(back?.nodes ?? {})).toHaveLength(4);
+  });
+});
+
+it("leaves a user's own brackets and dashes in the label", () => {
+  const doc = markdownToDoc('# Q\n- Cost (2024)\n- Growth — high priority\n- __Bold__', 1);
+  expect(childLabels(doc, doc?.rootId ?? '')).toEqual([
+    'Cost (2024)',
+    'Growth — high priority',
+    '__Bold__',
+  ]);
 });
 
 describe('graftCaptureOutline', () => {

@@ -9,6 +9,7 @@
 //
 // Every field here is optional and additive, and can arrive from a file, so it
 // is read only through `factsOf()` and `explainsOf()`.
+import { oneLine } from './text';
 import { childrenOf } from './tree';
 import type {
   DiagnosticFact,
@@ -39,8 +40,8 @@ export function factsOf(doc: Pick<IssueTreeDoc, 'facts'>): DiagnosticFact[] {
   const raw: unknown = doc.facts;
   if (!Array.isArray(raw)) return [];
   return raw.filter(isFact).map((f) => {
-    const clean: DiagnosticFact = { id: f.id, dimension: f.dimension, is: f.is };
-    if (typeof f.isNot === 'string' && f.isNot.trim() !== '') clean.isNot = f.isNot;
+    const clean: DiagnosticFact = { id: f.id, dimension: f.dimension, is: oneLine(f.is) };
+    if (typeof f.isNot === 'string' && f.isNot.trim() !== '') clean.isNot = oneLine(f.isNot);
     return clean;
   });
 }

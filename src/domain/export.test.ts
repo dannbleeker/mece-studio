@@ -3,10 +3,12 @@ import { en } from '@/i18n/locales/en';
 import { addFact, setExplains, setKillTest, setPrediction } from './diagnosis';
 import { toMarkdown } from './export';
 import { createDoc, createEvidence } from './factory';
+import { markdownToDoc } from './markdownImport';
 import { recomputeMece } from './mece';
 import {
   addChild,
   addEvidence,
+  childrenOf,
   setDecomposition,
   setDetail,
   setNodeValue,
@@ -39,7 +41,7 @@ describe('toMarkdown', () => {
     doc = addEvidence(doc, childId, createEvidence('Backed by data', true, 'strong'));
 
     const md = toMarkdown(doc, en);
-    const value = en.exports.valueSuffix({ amount: 100, unit: 'M DKK' });
+    const value = ` _${en.exports.valueSuffix({ amount: 100, unit: 'M DKK' }).trim()}_`;
     const priority = en.exports.priorityTag({ level: en.enums.level.high });
     expect(md).toContain(`- Driver${value} — ✓ ${en.enums.status.supported}, ${priority}`);
     expect(md).toMatch(/_A note_/);
@@ -82,7 +84,7 @@ describe('toMarkdown', () => {
     doc = setNodeValue(doc, childId, { amount: 42 }); // no unit
     doc = addEvidence(doc, doc.rootId, createEvidence('Root-level proof', false, 'indicative'));
     const md = toMarkdown(doc, en);
-    expect(md).toContain(`- Count${en.exports.valueSuffix({ amount: 42 })}`); // unit-less suffix
+    expect(md).toContain(`- Count _${en.exports.valueSuffix({ amount: 42 }).trim()}_`); // unit-less suffix
     // contradicting evidence on the root
     expect(md).toContain(`- ✗ (${en.enums.evidenceStrength.indicative}) Root-level proof`);
   });
@@ -189,5 +191,16 @@ describe('toMarkdown — diagnosis', () => {
     expect(md).toContain(
       en.exports.explainsLine({ yes: 1, total: 2, failed: ['Some fast lines hit too'] })
     );
+  });
+
+  it('names an untitled node, so the outline keeps its shape when it is read back', () => {
+    const start = createDoc('Q?', 0);
+    const blank = addChild(start, start.rootId, '');
+    const doc = addChild(blank.doc, blank.childId, 'Under it').doc;
+    const back = markdownToDoc(toMarkdown(doc, en), 0);
+    if (!back) throw new Error('no tree');
+    const [top] = childrenOf(back, back.rootId);
+    expect(top?.label).toBe(en.content.untitled);
+    expect(childrenOf(back, top?.id as NodeId).map((n) => n.label)).toEqual(['Under it']);
   });
 });

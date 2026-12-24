@@ -43,6 +43,9 @@ vi.mock('jspdf', () => ({
     setFillColor = () => {};
     setTextColor = () => {};
     setFontSize = () => {};
+    splitTextToSize = (text: string) => [text];
+    getLineHeight = () => 18;
+    internal = { scaleFactor: 1 };
     text = () => {};
     rect = () => {};
   },
@@ -59,7 +62,7 @@ vi.mock('pptxgenjs', () => ({
 vi.mock('@/services/download', () => ({
   downloadDataUrl: vi.fn(),
   downloadText: vi.fn(),
-  copyToClipboard: vi.fn(),
+  copyToClipboard: vi.fn(async () => true),
   copyImageToClipboard: vi.fn(async () => true),
 }));
 

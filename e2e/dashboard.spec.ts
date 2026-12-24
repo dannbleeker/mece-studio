@@ -25,7 +25,10 @@ function githubFixtures(route: Route) {
       { sha: 'def5678', commit: { message: 'fix: a bug', author: { name: 'Dann', date: NOW } }, author: { login: 'dannbleeker' } },
     ];
   } else if (path.includes('/pulls')) {
-    body = [{ number: 1, title: 'A merged PR', merged_at: NOW, user: { login: 'dannbleeker' } }];
+    body = [
+      { number: 2, title: 'A merged PR', merged_at: NOW, user: { login: 'dannbleeker' } },
+      { number: 1, title: 'Long ago', merged_at: '2020-01-01T00:00:00Z', user: { login: 'dannbleeker' } },
+    ];
   }
   return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
 }
@@ -63,6 +66,7 @@ test('dashboard renders the live repo pulse from the GitHub API', async ({ page 
   await expect(page.locator('#repo-line')).toContainText('dannbleeker/mece-studio');
   await expect(page.getByText('commits / 30d')).toBeVisible();
   await expect(page.getByText('merged PRs / 30d')).toBeVisible();
+  await expect(page.getByText('Long ago')).toHaveCount(0); // outside the 30 days
   await expect(page.getByText('contributors')).toBeVisible();
   // The metrics section still renders alongside the pulse.
   await expect(page.getByText('catalogued features')).toBeVisible();

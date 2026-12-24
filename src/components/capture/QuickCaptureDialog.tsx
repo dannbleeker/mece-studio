@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { showToast } from '@/components/toast/toastStore';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { childrenOf } from '@/domain/tree';
 import { useMessages } from '@/i18n/useMessages';
 import { useStore } from '@/store';
@@ -22,7 +24,7 @@ export function QuickCaptureDialog({ onClose }: { onClose: () => void }) {
   const select = useStore((s) => s.select);
 
   const parentId = selectedId ?? doc.rootId;
-  const parentLabel = doc.nodes[parentId]?.label ?? m.app.quickAddParentFallback;
+  const parentLabel = doc.nodes[parentId]?.label || m.app.quickAddParentFallback;
   const [text, setText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -32,18 +34,15 @@ export function QuickCaptureDialog({ onClose }: { onClose: () => void }) {
 
   const onAdd = () => {
     if (text.trim() === '') return;
+    const lines = text.split('\n').filter((l) => l.trim() !== '');
     const before = childrenOf(doc, parentId).length;
     // Indented / bulleted paste → nest it as a subtree; a flat list stays flat.
-    const nested = text
-      .split('\n')
-      .some((l) => /^[ \t]+\S/.test(l) || /^\s*(?:[-*+]|\d+[.)])\s/.test(l));
+    const nested = lines.some((l) => /^[ \t]+\S/.test(l) || /^\s*(?:[-*+]|\d+[.)])\s/.test(l));
     if (nested) {
       captureChildren(parentId, text);
+      if (lines.length > MAX_NODES) showToast('info', m.app.importCapped({ max: MAX_NODES }));
     } else {
-      addChildren(
-        parentId,
-        text.split('\n').filter((l) => l.trim() !== '')
-      );
+      addChildren(parentId, lines);
     }
     // Select the first newly-added child so the canvas centres the new branch.
     const kids = childrenOf(useStore.getState().doc, parentId);

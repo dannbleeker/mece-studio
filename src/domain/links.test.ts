@@ -63,6 +63,7 @@ describe('combined-cause links', () => {
         { id: 'dup', a: net, b: db },
         { id: 'gone', a: db, b: 'deleted' },
         { id: 'self', a: db, b: db },
+        { id: 'root', a: doc.rootId, b: db },
         { a: db, b: net },
         'junk',
       ],
@@ -83,7 +84,7 @@ describe('combined-cause links', () => {
     doc = addLink(doc, { id: 'l1', a: db, b: net, note: 'only together' });
     const md = toMarkdown(doc, en);
     expect(md).toContain(
-      `${en.exports.linksHeading}\n\n${en.exports.linkLine({ a: 'Database slow at peak', b: 'Network link full', note: 'only together' })}`
+      `> ${en.exports.linksHeading}\n>\n> ${en.exports.linkLine({ a: 'Database slow at peak', b: 'Network link full', note: 'only together' })}`
     );
     expect(md.indexOf(en.exports.linksHeading)).toBeGreaterThan(md.indexOf('Cache misses'));
   });

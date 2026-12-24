@@ -9,7 +9,7 @@ import type {
   ProblemBrief,
   TreeMode,
 } from '@/domain/types';
-import { day, num, plur, when } from './_locale';
+import { num, plur, when } from './_locale';
 import { enums } from './enums';
 
 /**
@@ -172,11 +172,9 @@ export const brief = {
   timelineEmpty: 'Nothing dated yet. Add a date to a piece of evidence, or change a status.',
   timelineNoneSince: 'Nothing changed on or after that date.',
   timelineCopy: 'Copy "what changed" update',
-  /** `day`: a calendar day the user gave; `added`: when evidence was typed in; `moment`: a status change. */
-  timelineDay: ({ at, mode }: { at: number; mode: 'day' | 'added' | 'moment' }) =>
-    mode === 'day'
-      ? day(new Date(at).toISOString().slice(0, 10))
-      : `${when(at)}${mode === 'added' ? ' (added)' : ''}`,
+  /** `added`: evidence nobody dated, placed by when it was typed in. */
+  timelineDay: ({ at, added }: { at: number; added: boolean }) =>
+    `${when(at)}${added ? ' (added)' : ''}`,
   timelineStatus: ({ from, to, reason }: { from: NodeStatus; to: NodeStatus; reason?: string }) =>
     `${enums.status[from]} → ${enums.status[to]}${reason ? `: ${reason}` : ''}`,
   timelineEvidence: ({

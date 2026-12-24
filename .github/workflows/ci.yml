@@ -10,6 +10,10 @@ on:
   pull_request:
     branches: [main]
 
+# Runs a pull request's code: it needs to read the repository and nothing else.
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Lint, test, build

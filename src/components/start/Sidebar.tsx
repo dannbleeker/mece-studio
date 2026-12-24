@@ -45,8 +45,8 @@ export function Sidebar({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[228px] shrink-0 flex-col gap-3 border-[#e7e4dc] border-r bg-[#f4f2ec] p-3 transition-transform duration-200 sm:static sm:z-auto sm:translate-x-0 ${
-          open ? 'translate-x-0 shadow-xl' : '-translate-x-full sm:shadow-none'
+        className={`fixed inset-y-0 left-0 z-50 flex w-[228px] shrink-0 flex-col gap-3 border-[#e7e4dc] border-r bg-[#f4f2ec] p-3 transition-[transform,visibility] duration-200 sm:visible sm:static sm:z-auto sm:translate-x-0 ${
+          open ? 'translate-x-0 shadow-xl' : 'invisible -translate-x-full sm:shadow-none'
         }`}
       >
         <button

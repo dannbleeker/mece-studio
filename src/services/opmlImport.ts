@@ -1,5 +1,5 @@
 import { createDoc } from '@/domain/factory';
-import { MAX_NODES } from '@/domain/markdownImport';
+import { MAX_NODES } from '@/domain/outlineCapture';
 import { addChild } from '@/domain/tree';
 import type { IssueTreeDoc, NodeId } from '@/domain/types';
 
@@ -13,7 +13,7 @@ export interface ImportLabels {
 
 /** An OPML `<outline>`'s label — `text` (the OPML standard) or `title`. */
 function outlineLabel(el: Element): string {
-  return (el.getAttribute('text') ?? el.getAttribute('title') ?? '').trim();
+  return el.getAttribute('text')?.trim() || el.getAttribute('title')?.trim() || '';
 }
 
 /** Direct `<outline>` children of an element. */

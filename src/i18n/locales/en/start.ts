@@ -46,6 +46,8 @@ export const start = {
   privacyBody: 'A local-first PWA. Works offline. Your trees never leave this device.',
   searchPlaceholder: 'Search trees…',
   searchLabel: 'Search trees',
+  /** A `#doc=` share link that holds no readable tree. */
+  badShareLink: 'That share link is incomplete or damaged. Ask for it again.',
 
   /** The hero: state a question, then pick how to split it. */
   heroEyebrow: 'Issue trees · MECE by construction',

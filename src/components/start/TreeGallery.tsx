@@ -118,7 +118,7 @@ function TreeCard({
         <MecePill summary={meceSummary(doc)} />
       </button>
       {hasActions && (
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
           {onRename && (
             <button
               type="button"
@@ -184,7 +184,7 @@ export function TreeGallery({
   if (results.length === 0) {
     return (
       <p className="rounded-xl border border-[#e7e4dc] border-dashed bg-white/50 px-4 py-8 text-center text-[13px] text-neutral-500">
-        {emptyMessage ?? (q ? m.start.noMatches({ query }) : m.start.noTreesYet)}
+        {q && docs.length > 0 ? m.start.noMatches({ query }) : (emptyMessage ?? m.start.noTreesYet)}
       </p>
     );
   }

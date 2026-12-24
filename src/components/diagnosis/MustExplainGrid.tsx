@@ -111,7 +111,7 @@ export function MustExplainGrid({ onClose }: { onClose: () => void }) {
                           <button
                             type="button"
                             aria-label={m.brief.gridCellLabel({
-                              hypothesis: node.label,
+                              hypothesis: node.label || m.content.untitled,
                               fact: f.is,
                               verdict: v === 'none' ? m.brief.verdictClear : m.brief.verdict[v],
                             })}

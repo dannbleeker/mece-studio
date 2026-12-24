@@ -247,8 +247,8 @@ export const exports = {
       .join('; ')}`,
 
   /** "What changed since …" — a pasteable update built from the timeline. */
-  changesHeading: ({ since, question }: { since: number; question: string }) =>
-    `## What changed since ${when(since)}${question ? `: ${question}` : ''}`,
+  changesHeading: ({ since, question }: { since?: number; question: string }) =>
+    `## ${since === undefined ? 'What has changed so far' : `What changed since ${when(since)}`}${question ? `: ${question}` : ''}`,
   changesNode: ({ label, status }: { label: string; status: NodeStatus }) =>
     `- **${label}** (now ${enums.status[status]})`,
   changesStatus: ({

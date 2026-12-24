@@ -95,7 +95,7 @@ this user guide, the companion book (<em>Issue Trees with MECE Studio</em>, PDF 
 EPUB), third-party notices, and the source code — plus <strong>Check for updates</strong>.</p>
 <p><strong>Start from an example.</strong> New to issue trees? On the Start page, open the
 <strong>Templates</strong> section (or the example cards on the Start view) to load a ready-made
-tree and learn by poking at a real one. There are three: a value-driver tree
+tree and learn by poking at a real one. Three good ones to start with: a value-driver tree
 (<em>operating profit</em>, whose formula branches provably reconcile), an issue tree
 (<em>customer churn</em>, segmented with an &quot;Other&quot; bucket and carrying hypotheses and
 evidence), and a decision frame (<em>subscription launch</em>, built on a provably-MECE
@@ -143,9 +143,9 @@ can see at a glance what still needs attention.</li>
 <ul>
 <li><strong>Your templates</strong> — any tree you&#39;ve banked with <strong>⋯ → Save as template…</strong>.
 Saving keeps the tree&#39;s <em>structure</em> — labels, splits, dimensions — and strips
-values, evidence, and status, so a diligence checklist or a standard tree opens
+values, evidence, status, facts, and combined causes, so a diligence checklist or a standard tree opens
 clean for the next engagement. Each of your templates can be deleted from its
-card.</li>
+card, after a confirmation.</li>
 <li><strong>Decomposition frameworks</strong> — one tile per split type (formula, segments, process,
 binary, framework, freeform) with its hint and the starter branches it scaffolds;
 binary and formula are tagged <strong>provably MECE</strong>. Click one to create a new tree
@@ -341,7 +341,8 @@ one branch; expand brings it back. <strong>Collapse all / Expand all</strong> (t
 or unfold the whole tree at once.</p>
 <p><strong>Find on the canvas.</strong> The search box (top-left) rings every node whose label
 matches as you type and shows a match count. Press <kbd>Enter</kbd> to zoom to the
-matches — useful in a large tree.</p>
+matches — useful in a large tree. Matches inside a collapsed branch count too, and
+<kbd>Enter</kbd> unfolds it.</p>
 <p><strong>Screen readers.</strong> The canvas is a proper <strong>tree</strong> to assistive tech — each node
 is a <em>treeitem</em> that announces its depth, whether it&#39;s expanded or collapsed, and
 whether it&#39;s selected — so the structure keyboard navigation walks is spoken too.</p>
@@ -538,10 +539,14 @@ paste into Slack, a doc, or a slide without saving a file first.</li>
 <li><strong>Copy share link</strong> — packs the whole tree into a backend-free <code>#doc=</code> URL on
 your clipboard. Anyone opening the link gets the tree imported as a <strong>new</strong>
 tree in <em>their</em> library — nothing is uploaded anywhere; the document travels
-inside the link itself.</li>
+inside the link itself. A link that was cut short on the way says so instead of
+opening nothing.</li>
 <li><strong>Markdown</strong> — <strong>⋯ → Copy Markdown</strong> copies the tree as a structured outline:
 each node&#39;s value, hypothesis status, priority, MECE state, notes, and evidence,
-so a pasted outline holds the whole analysis.</li>
+so a pasted outline holds the whole analysis. Facts and combined causes are
+quoted blocks, and kill tests, predictions and status history are in italics;
+<strong>Import outline</strong> leaves all of that out, so the outline comes back as the same
+branches.</li>
 <li><strong>Save to a file</strong> — <strong>⋯ → Save</strong> writes the full document to a <code>.json</code> file.
 In browsers that support it (Chrome, Edge), the first Save asks where to put
 the file and every later <strong>Save</strong> writes straight back to it; <strong>Save As…</strong>
@@ -552,7 +557,8 @@ overwrites an existing tree.</li>
 <li><strong>Import an outline</strong> — <strong>⋯ → Import outline…</strong> turns a pasted <strong>Markdown
 outline</strong> (headings or <code>-</code>/<code>*</code>/numbered bullets, nested by indentation) into a
 fresh tree: the first heading or line becomes the root question, everything
-else nests beneath it. It also accepts <strong>OPML</strong> (the outline format MindManager,
+else nests beneath it. One import reads at most 500 items, and says when it
+stopped there. It also accepts <strong>OPML</strong> (the outline format MindManager,
 OmniOutliner, Workflowy, Dynalist and most mind-mappers export — nested
 <code>&lt;outline&gt;</code>s become the tree) and a tree&#39;s <strong>JSON</strong> — the format is
 auto-detected. Imports open as a <strong>new</strong> library entry, so your current tree
@@ -571,14 +577,16 @@ as a clean nested outline, carrying each node&#39;s <strong>hypothesis status, p
 band, value, and evidence</strong> — the same analysis the Markdown export holds, so
 nothing is silently dropped on paper. Click <strong>Print</strong> to print it (or save as
 PDF from your browser&#39;s print dialog); the app chrome is hidden so only the
-tree prints.</li>
+tree prints, over as many pages as it needs.</li>
 </ul>
 <h2>Undo, redo, and autosave</h2>
 <ul>
 <li><strong>Undo / redo</strong> every change with <kbd>Ctrl/⌘+Z</kbd> and
 <kbd>Ctrl/⌘+Y</kbd> (or <kbd>Ctrl/⌘+Shift+Z</kbd>), or the header buttons.</li>
 <li><strong>Autosave</strong> — every change is saved to your browser&#39;s local storage
-immediately. Close the tab and come back; your trees are still there.</li>
+immediately. Close the tab and come back; your trees are still there. If the
+browser refuses (its storage is full or blocked), a notice says so until it
+works again: use <strong>⋯ → Save</strong> to keep a copy in a file.</li>
 </ul>
 <h2>Installing as an app (offline)</h2>
 <p>MECE Studio is a <strong>Progressive Web App</strong>. Your browser may offer to <strong>install</strong>

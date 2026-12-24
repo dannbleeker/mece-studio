@@ -57,4 +57,13 @@ describe('opmlToDoc', () => {
     expect(count).toBeLessThanOrEqual(500); // capped
     expect(count).toBeGreaterThan(400); // but did import the bulk
   });
+
+  it('falls back to `title` when `text` is present but blank', () => {
+    const doc = opmlToDoc(
+      '<opml version="2.0"><body><outline text="" title="Named"/></body></opml>',
+      1,
+      LABELS
+    );
+    expect(doc?.nodes[doc.rootId]?.label).toBe('Named');
+  });
 });

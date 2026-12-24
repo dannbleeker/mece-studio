@@ -73,7 +73,7 @@ export function HypothesisTests({ node }: { node: IssueNode }) {
                         type="button"
                         aria-pressed={active}
                         aria-label={m.brief.gridCellLabel({
-                          hypothesis: node.label,
+                          hypothesis: node.label || m.content.untitled,
                           fact: f.is,
                           verdict: m.brief.verdict[v],
                         })}

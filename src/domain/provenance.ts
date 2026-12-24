@@ -2,10 +2,10 @@
 // its current status. Pure readers over optional, additive fields.
 //
 // Every field read here can arrive from a file someone else wrote (open, import,
-// share link, template), and `coerceDoc` only checks the tree's shape, not each
-// optional field. So nothing outside this module reads `url`, `date` or
-// `statusLog` directly: these readers are the one place a malformed or hostile
-// value is turned into "absent".
+// share link, template). `sanitizeDoc` settles their types on the way in, but
+// not their meaning: a `url` is still any string. So nothing outside this module
+// reads `url`, `date` or `statusLog` directly: these readers are the one place a
+// malformed or hostile value is turned into "absent".
 import type { EvidenceItem, IssueNode, NodeStatus, StatusChange } from './types';
 
 const NODE_STATUSES: ReadonlySet<string> = new Set<NodeStatus>([
@@ -29,7 +29,9 @@ export function safeUrl(url: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
-  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : undefined;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return undefined;
+  // Exports write it as `<url>` inside a line of Markdown: these would end it early.
+  return trimmed.replace(/[\s<>"]/g, encodeURIComponent);
 }
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -52,18 +54,29 @@ export function evidenceDate(e: Pick<EvidenceItem, 'date'>): string | undefined 
     : undefined;
 }
 
-/** The epoch-ms midnight (UTC) of a valid ISO day — for sorting and formatting. */
+/**
+ * When a valid ISO day starts, epoch ms, on the reader's own clock. Local rather
+ * than UTC because it is compared with moments (status changes, "since"), and
+ * those are shown as local dates: a UTC midnight puts the two a day apart.
+ */
 export function dayToTime(day: string): number {
   const [y, mo, d] = day.split('-').map(Number);
-  return Date.UTC(y as number, (mo as number) - 1, d as number);
+  return new Date(y as number, (mo as number) - 1, d as number).getTime();
+}
+
+/** The furthest a `Date` reaches either side of 1970; beyond it, formatting throws. */
+const MAX_TIME = 8.64e15;
+
+/** An epoch-ms moment that can safely be turned into a date. */
+export function isTimestamp(v: unknown): v is number {
+  return typeof v === 'number' && Math.abs(v) <= MAX_TIME;
 }
 
 function isStatusChange(v: unknown): v is StatusChange {
   if (typeof v !== 'object' || v === null) return false;
   const c = v as Record<string, unknown>;
   return (
-    typeof c.at === 'number' &&
-    Number.isFinite(c.at) &&
+    isTimestamp(c.at) &&
     typeof c.from === 'string' &&
     NODE_STATUSES.has(c.from) &&
     typeof c.to === 'string' &&

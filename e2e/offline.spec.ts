@@ -18,10 +18,11 @@
  * alike, so every assertion is behavioural.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { enterWorkspace } from './helpers';
 
 const PORT = 5175;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -51,6 +52,9 @@ async function waitForServer(url: string, timeoutMs = 60_000): Promise<void> {
   }
   throw new Error(`preview server did not start at ${url}`);
 }
+
+// Both tests share the one build and port, so they stay in one worker, in order.
+test.describe.configure({ mode: 'default' });
 
 test.beforeAll(async () => {
   test.setTimeout(240_000); // a cold production build, then a server start
@@ -82,6 +86,40 @@ test.beforeAll(async () => {
 test.afterAll(() => {
   preview?.kill();
   preview = null;
+});
+
+/**
+ * The content security policy exists only in the build, so the rest of the suite
+ * (dev server) never runs under it. The exporters are the part it could break:
+ * they draw through data: and blob: URLs and load their libraries on demand.
+ */
+test('every export works under the content security policy', async ({ page }) => {
+  test.slow();
+  const blocked: string[] = [];
+  page.on('console', (message) => {
+    if (/content security policy/i.test(message.text())) blocked.push(message.text());
+  });
+
+  await page.goto(ORIGIN);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+  await enterWorkspace(page);
+  for (const label of ['PNG', 'SVG', 'PDF', 'PPTX', 'JSON']) {
+    await page.getByRole('button', { name: 'Export' }).click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: label, exact: true }).click();
+    const file = await (await download).path();
+    expect(statSync(file).size, `${label} has content`).toBeGreaterThan(200);
+  }
+  expect(blocked).toEqual([]);
+
+  // And the policy is really in force: an injected inline script does not run.
+  const ran = await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'window.__injected = true';
+    document.body.append(script);
+    return '__injected' in window;
+  });
+  expect(ran).toBe(false);
 });
 
 test('the app, its indicator and every chunk survive the network going away', async ({ page }) => {

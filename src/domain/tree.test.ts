@@ -14,6 +14,7 @@ import {
   removeNode,
   removeNodes,
   renameNode,
+  revealNodes,
   setAllCollapsed,
   setAnswer,
   setDecomposition,
@@ -139,6 +140,25 @@ describe('tree ops', () => {
     expect(collapsed.nodes[doc0.rootId]?.collapsed).toBe(true);
     const expanded = toggleCollapse(collapsed, doc0.rootId);
     expect(expanded.nodes[doc0.rootId]?.collapsed).toBeUndefined();
+  });
+
+  it('opens a folded node when a child is added to it, and every fold above a revealed one', () => {
+    const doc0 = createDoc('Q', 0);
+    const a = addChild(doc0, doc0.rootId, 'A');
+    const b = addChild(a.doc, a.childId, 'B');
+    const c = addChild(b.doc, b.childId, 'C');
+    const folded = setAllCollapsed(c.doc, true);
+    expect(hiddenNodeIds(revealNodes(folded, [c.childId])).size).toBe(0);
+    expect(revealNodes(c.doc, [c.childId])).toBe(c.doc); // nothing hidden: same reference
+    const added = addChild(folded, b.childId, 'D').doc;
+    expect(added.nodes[b.childId]?.collapsed).toBeUndefined();
+    expect(added.nodes[a.childId]?.collapsed).toBe(true); // only the parent opens
+  });
+
+  it('keeps a label on one line', () => {
+    const doc = createDoc('Q', 0);
+    expect(renameNode(doc, doc.rootId, 'Why\n  now?').nodes[doc.rootId]?.label).toBe('Why now?');
+    expect(renameNode(doc, doc.rootId, '   ').nodes[doc.rootId]?.label).toBe('');
   });
 
   it('hiddenNodeIds hides only the descendants of a collapsed node', () => {

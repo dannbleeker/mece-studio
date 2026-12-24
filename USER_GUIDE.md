@@ -67,7 +67,7 @@ EPUB), third-party notices, and the source code — plus **Check for updates**.
 
 **Start from an example.** New to issue trees? On the Start page, open the
 **Templates** section (or the example cards on the Start view) to load a ready-made
-tree and learn by poking at a real one. There are three: a value-driver tree
+tree and learn by poking at a real one. Three good ones to start with: a value-driver tree
 (*operating profit*, whose formula branches provably reconcile), an issue tree
 (*customer churn*, segmented with an "Other" bucket and carrying hypotheses and
 evidence), and a decision frame (*subscription launch*, built on a provably-MECE
@@ -119,9 +119,9 @@ The sidebar switches the main view:
 
 - **Your templates** — any tree you've banked with **⋯ → Save as template…**.
   Saving keeps the tree's *structure* — labels, splits, dimensions — and strips
-  values, evidence, and status, so a diligence checklist or a standard tree opens
+  values, evidence, status, facts, and combined causes, so a diligence checklist or a standard tree opens
   clean for the next engagement. Each of your templates can be deleted from its
-  card.
+  card, after a confirmation.
 - **Decomposition frameworks** — one tile per split type (formula, segments, process,
   binary, framework, freeform) with its hint and the starter branches it scaffolds;
   binary and formula are tagged **provably MECE**. Click one to create a new tree
@@ -351,7 +351,8 @@ or unfold the whole tree at once.
 
 **Find on the canvas.** The search box (top-left) rings every node whose label
 matches as you type and shows a match count. Press <kbd>Enter</kbd> to zoom to the
-matches — useful in a large tree.
+matches — useful in a large tree. Matches inside a collapsed branch count too, and
+<kbd>Enter</kbd> unfolds it.
 
 **Screen readers.** The canvas is a proper **tree** to assistive tech — each node
 is a *treeitem* that announces its depth, whether it's expanded or collapsed, and
@@ -575,10 +576,14 @@ formats:
 - **Copy share link** — packs the whole tree into a backend-free `#doc=` URL on
   your clipboard. Anyone opening the link gets the tree imported as a **new**
   tree in *their* library — nothing is uploaded anywhere; the document travels
-  inside the link itself.
+  inside the link itself. A link that was cut short on the way says so instead of
+  opening nothing.
 - **Markdown** — **⋯ → Copy Markdown** copies the tree as a structured outline:
   each node's value, hypothesis status, priority, MECE state, notes, and evidence,
-  so a pasted outline holds the whole analysis.
+  so a pasted outline holds the whole analysis. Facts and combined causes are
+  quoted blocks, and kill tests, predictions and status history are in italics;
+  **Import outline** leaves all of that out, so the outline comes back as the same
+  branches.
 - **Save to a file** — **⋯ → Save** writes the full document to a `.json` file.
   In browsers that support it (Chrome, Edge), the first Save asks where to put
   the file and every later **Save** writes straight back to it; **Save As…**
@@ -589,7 +594,8 @@ formats:
 - **Import an outline** — **⋯ → Import outline…** turns a pasted **Markdown
   outline** (headings or `-`/`*`/numbered bullets, nested by indentation) into a
   fresh tree: the first heading or line becomes the root question, everything
-  else nests beneath it. It also accepts **OPML** (the outline format MindManager,
+  else nests beneath it. One import reads at most 500 items, and says when it
+  stopped there. It also accepts **OPML** (the outline format MindManager,
   OmniOutliner, Workflowy, Dynalist and most mind-mappers export — nested
   `<outline>`s become the tree) and a tree's **JSON** — the format is
   auto-detected. Imports open as a **new** library entry, so your current tree
@@ -609,14 +615,16 @@ down the app's first load.
   band, value, and evidence** — the same analysis the Markdown export holds, so
   nothing is silently dropped on paper. Click **Print** to print it (or save as
   PDF from your browser's print dialog); the app chrome is hidden so only the
-  tree prints.
+  tree prints, over as many pages as it needs.
 
 ## Undo, redo, and autosave
 
 - **Undo / redo** every change with <kbd>Ctrl/⌘+Z</kbd> and
   <kbd>Ctrl/⌘+Y</kbd> (or <kbd>Ctrl/⌘+Shift+Z</kbd>), or the header buttons.
 - **Autosave** — every change is saved to your browser's local storage
-  immediately. Close the tab and come back; your trees are still there.
+  immediately. Close the tab and come back; your trees are still there. If the
+  browser refuses (its storage is full or blocked), a notice says so until it
+  works again: use **⋯ → Save** to keep a copy in a file.
 
 ## Installing as an app (offline)
 

@@ -16,7 +16,7 @@ export function critiquePrompt(doc: IssueTreeDoc, m: EditorMessages): string {
 /** A prompt asking an AI to propose a MECE decomposition for one node. */
 export function decomposePrompt(doc: IssueTreeDoc, nodeId: NodeId, m: EditorMessages): string {
   return m.exports.aiDecompose({
-    label: doc.nodes[nodeId]?.label ?? '',
+    label: doc.nodes[nodeId]?.label || m.content.untitled,
     tree: toMarkdown(doc, m),
   });
 }
@@ -29,8 +29,8 @@ export function decomposePrompt(doc: IssueTreeDoc, nodeId: NodeId, m: EditorMess
  */
 export function splitCheckPrompt(doc: IssueTreeDoc, nodeId: NodeId, m: EditorMessages): string {
   return m.exports.aiSplitCheck({
-    label: doc.nodes[nodeId]?.label ?? '',
-    branches: childrenOf(doc, nodeId).map((c) => c.label),
+    label: doc.nodes[nodeId]?.label || m.content.untitled,
+    branches: childrenOf(doc, nodeId).map((c) => c.label || m.content.untitled),
     tree: toMarkdown(doc, m),
   });
 }

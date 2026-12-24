@@ -26,8 +26,8 @@ export interface SynthLine {
 function stripEmphasis(s: string): string {
   return s
     .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/_\(([^)]*)\)_/g, '($1)')
-    .replace(/_\[([^\]]*)\]_/g, '[$1]');
+    .replace(/_\(((?:(?!_\()[^)])*)\)_/g, '($1)')
+    .replace(/_\[((?:(?!_\[)[^\]])*)\]_/g, '[$1]');
 }
 
 /**
@@ -139,7 +139,7 @@ export function answerPageHtml(doc: IssueTreeDoc, m: EditorMessages): string {
     })
     .join('\n');
 
-  const title = escapeHtml(doc.nodes[doc.rootId]?.label ?? m.exports.answerPage.title);
+  const title = escapeHtml(doc.nodes[doc.rootId]?.label || m.exports.answerPage.title);
   return `<!doctype html>
 <html lang="${m.exports.answerPage.lang}">
 <head>

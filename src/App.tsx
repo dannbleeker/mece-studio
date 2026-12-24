@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { StartPage } from '@/components/start/StartPage';
+import { showToast } from '@/components/toast/toastStore';
+import type { IssueTreeDoc } from '@/domain/types';
+import { catalogueFor } from '@/i18n/registry';
 import { onLibraryChanged, parseDoc } from '@/services/storage';
 import { useStore } from '@/store';
 
@@ -7,14 +10,16 @@ import { useStore } from '@/store';
 function openSharedDocFromHash(): void {
   const match = window.location.hash.match(/^#doc=(.+)$/);
   if (!match?.[1]) return;
+  let doc: IssueTreeDoc | null = null;
   try {
     const bin = atob(decodeURIComponent(match[1]));
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    const doc = parseDoc(new TextDecoder().decode(bytes));
-    if (doc) useStore.getState().openDoc(doc);
+    doc = parseDoc(new TextDecoder().decode(bytes));
   } catch {
-    // A malformed link just lands on Start — nothing to open.
+    // Not base64: usually a link cut short by a chat or mail client.
   }
+  if (doc) useStore.getState().openDoc(doc);
+  else showToast('error', catalogueFor(useStore.getState().settings.locale).start.badShareLink);
   // Clear the hash so a reload doesn't re-import the same tree.
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
 }
@@ -29,9 +34,12 @@ const Workspace = lazy(() => import('./Workspace').then((m) => ({ default: m.Wor
 export function App() {
   const view = useStore((s) => s.view);
 
-  // Open a shared tree from a `#doc=` link once, on first mount.
+  // Open a shared tree from a `#doc=` link, on load and when one is pasted into a
+  // tab that already runs the app (the browser only changes the hash then).
   useEffect(() => {
     openSharedDocFromHash();
+    window.addEventListener('hashchange', openSharedDocFromHash);
+    return () => window.removeEventListener('hashchange', openSharedDocFromHash);
   }, []);
 
   // Another open window added, renamed or deleted a tree: re-read the shared

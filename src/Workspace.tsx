@@ -14,14 +14,16 @@ import { HealthChip } from '@/components/review/HealthChip';
 import { ReviewPanel } from '@/components/review/ReviewPanel';
 import { SynthesisPanel } from '@/components/SynthesisPanel';
 import { SettingsDialog } from '@/components/settings/SettingsDialog';
+import { shortcutsBlocked } from '@/components/shortcutScope';
 import { ShortcutsDialog } from '@/components/shortcuts/ShortcutsDialog';
 import { TabStrip } from '@/components/tabs/TabStrip';
+import { useCopy } from '@/components/useCopy';
 import { useMediaQuery } from '@/components/useMediaQuery';
 import { toMarkdown } from '@/domain/export';
 import { answerPageHtml } from '@/domain/synthesisFormat';
 import { splitOf } from '@/domain/tree';
 import { EditorMessagesProvider, useEditorMessages } from '@/i18n/useEditorMessages';
-import { copyToClipboard, downloadText } from '@/services/download';
+import { downloadText } from '@/services/download';
 import { treeToCsv, treeToJson } from '@/services/exporters';
 import { clearFileHandle, getFileHandle, setFileHandle } from '@/services/fileHandles';
 import {
@@ -68,9 +70,8 @@ function IconBtn({
   );
 }
 
-/** The tree-editing surface: header actions + canvas + inspector. */
 /**
- * The editor shell. Exported wrapped in `EditorMessagesProvider` so the editor
+ * The tree-editing surface: header actions + canvas + inspector. Exported wrapped in `EditorMessagesProvider` so the editor
  * catalogue is imported as part of loading this (lazy) chunk rather than on the
  * cold-start path — see `i18n/locales/en-core.ts`.
  */
@@ -84,6 +85,7 @@ export function Workspace() {
 
 function WorkspaceShell() {
   const m = useEditorMessages();
+  const copy = useCopy();
   const doc = useStore((s) => s.doc);
   const newDoc = useStore((s) => s.newDoc);
   const openDoc = useStore((s) => s.openDoc);
@@ -116,7 +118,7 @@ function WorkspaceShell() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showSaveTemplate, setShowSaveTemplate] = useState(false);
 
-  const onCopyMarkdown = () => void copyToClipboard(toMarkdown(doc, m));
+  const onCopyMarkdown = () => copy(toMarkdown(doc, m));
 
   // Open a .json tree from disk; bind its file handle to the freshly-imported
   // id so a later Save writes back to the same file. (openDoc re-ids on import.)
@@ -170,8 +172,8 @@ function WorkspaceShell() {
   // Ignored while typing in a field so it never hijacks the inspector inputs.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return;
+      // The one key that also answers inside a dialog: `?` closes the list it opened.
+      if (shortcutsBlocked(e) && !(e.key === '?' && showShortcuts)) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       if (mod && key === 'z' && !e.shiftKey) {
@@ -183,7 +185,7 @@ function WorkspaceShell() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
         e.preventDefault();
         removeNodes(selectedIds);
-      } else if (key === 'p' && !mod && selectedId) {
+      } else if (key === 'p' && !mod && !e.altKey && selectedId) {
         // Bump the selected node's priority: none → low → medium → high → none
         // (both axes together — a quick keyboard flag for "this matters").
         e.preventDefault();
@@ -199,11 +201,11 @@ function WorkspaceShell() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo, removeNodes, setPriority, selectedId, selectedIds]);
+  }, [undo, redo, removeNodes, setPriority, selectedId, selectedIds, showShortcuts]);
 
   // The tree's title + a type badge derived from how the root is decomposed. An
   // undecomposed root reads as the generic issue tree — the freeform wording.
-  const rootLabel = doc.nodes[doc.rootId]?.label ?? m.content.untitledTree;
+  const rootLabel = doc.nodes[doc.rootId]?.label || m.content.untitledTree;
   const rootSplit = splitOf(doc, doc.rootId);
   const kindLabel = m.enums.treeKind[rootSplit?.decomposition ?? 'freeform'];
   const modeLabel = doc.mode ? m.app.modeBadge[doc.mode] : null;
@@ -211,7 +213,10 @@ function WorkspaceShell() {
   // PNG/PDF/PPTX render the canvas, so they route through the store to the
   // canvas; JSON only needs the document, so it downloads straight from here.
   const onExportJson = () => downloadText('mece-tree.json', treeToJson(doc), 'application/json');
-  const onExportCsv = () => downloadText('mece-tree.csv', treeToCsv(doc, m), 'text/csv');
+  // The byte-order mark is how Excel knows the file is UTF-8; without it "Øst"
+  // opens as "Ã˜st".
+  const onExportCsv = () =>
+    downloadText('mece-tree.csv', `\uFEFF${treeToCsv(doc, m)}`, 'text/csv;charset=utf-8');
   const onExportAnswer = () =>
     downloadText('mece-answer.html', answerPageHtml(doc, m), 'text/html');
   // A backend-free, read-anywhere share link: the tree's JSON, base64'd into the URL
@@ -221,7 +226,7 @@ function WorkspaceShell() {
     let bin = '';
     for (const b of bytes) bin += String.fromCharCode(b);
     const url = `${window.location.origin}${window.location.pathname}#doc=${encodeURIComponent(btoa(bin))}`;
-    void copyToClipboard(url);
+    copy(url);
   };
   const exportItems: MenuEntry[] = [
     { key: 'png', label: m.app.exportPng, onClick: () => requestExport('png') },
