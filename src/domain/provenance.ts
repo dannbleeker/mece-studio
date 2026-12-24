@@ -54,10 +54,14 @@ export function evidenceDate(e: Pick<EvidenceItem, 'date'>): string | undefined 
     : undefined;
 }
 
-/** The epoch-ms midnight (UTC) of a valid ISO day — for sorting and formatting. */
+/**
+ * When a valid ISO day starts, epoch ms, on the reader's own clock. Local rather
+ * than UTC because it is compared with moments (status changes, "since"), and
+ * those are shown as local dates: a UTC midnight puts the two a day apart.
+ */
 export function dayToTime(day: string): number {
   const [y, mo, d] = day.split('-').map(Number);
-  return Date.UTC(y as number, (mo as number) - 1, d as number);
+  return new Date(y as number, (mo as number) - 1, d as number).getTime();
 }
 
 /** The furthest a `Date` reaches either side of 1970; beyond it, formatting throws. */

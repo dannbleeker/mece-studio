@@ -58,18 +58,25 @@ export function eventsSince(doc: IssueTreeDoc, since: number): TimelineEvent[] {
 }
 
 /**
- * A pasteable Markdown update: what changed since `since`, grouped by node in
+ * A pasteable Markdown update: what changed since `since` (`null`: from the start), grouped by node in
  * tree order, each node with its current status. Empty string when nothing
  * changed, so the caller can say so instead of copying a heading alone.
  */
-export function changesMarkdown(doc: IssueTreeDoc, since: number, m: EditorMessages): string {
-  const events = eventsSince(doc, since);
+export function changesMarkdown(
+  doc: IssueTreeDoc,
+  since: number | null,
+  m: EditorMessages
+): string {
+  const events = since === null ? timelineEvents(doc) : eventsSince(doc, since);
   if (events.length === 0) return '';
   const byNode = new Map<NodeId, TimelineEvent[]>();
   for (const e of events) byNode.set(e.nodeId, [...(byNode.get(e.nodeId) ?? []), e]);
 
   const lines = [
-    m.exports.changesHeading({ since, question: doc.nodes[doc.rootId]?.label ?? '' }),
+    m.exports.changesHeading({
+      question: doc.nodes[doc.rootId]?.label ?? '',
+      ...(since === null ? {} : { since }),
+    }),
     '',
   ];
   const order: NodeId[] = [];

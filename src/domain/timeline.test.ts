@@ -62,6 +62,24 @@ describe('timelineEvents', () => {
     expect(undated && undated.kind === 'evidence' && undated.dated).toBe(false);
   });
 
+  it('starts a since day at the reader’s midnight, wherever they are', () => {
+    const zone = process.env.TZ;
+    try {
+      for (const tz of ['Pacific/Auckland', 'America/Los_Angeles']) {
+        process.env.TZ = tz;
+        const { doc, db } = investigation();
+        const justAfterMidnight = new Date(2026, 9, 28, 0, 30).getTime();
+        const changed = setStatus(doc, db, 'supported', justAfterMidnight);
+        expect(eventsSince(changed, dayToTime('2026-10-28'))).toHaveLength(1);
+        expect(eventsSince(changed, dayToTime('2026-10-29'))).toHaveLength(0);
+        expect(changesMarkdown(changed, dayToTime('2026-10-28'), m)).toContain('Oct 28, 2026');
+      }
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
+  });
+
   it('filters to a since day', () => {
     const { doc } = investigation();
     expect(eventsSince(doc, dayToTime('2026-10-24'))).toHaveLength(3);
@@ -81,6 +99,12 @@ describe('changesMarkdown', () => {
     expect(md).toContain('- **Network link full** (now open)');
     expect(md).not.toContain('Neutral probe');
     expect(md.indexOf('Database slow')).toBeLessThan(md.indexOf('Network link'));
+  });
+
+  it('names no date when none was picked', () => {
+    const { doc } = investigation();
+    const heading = changesMarkdown(doc, null, m).split('\n')[0];
+    expect(heading).toBe(`## What has changed so far: ${doc.nodes[doc.rootId]?.label}`);
   });
 
   it('is empty when nothing changed', () => {

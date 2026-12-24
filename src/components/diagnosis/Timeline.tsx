@@ -27,7 +27,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
   const from = sinceTime(since);
   const all = timelineEvents(doc);
   const events = from === null ? all : eventsSince(doc, from);
-  const update = changesMarkdown(doc, from ?? 0, m);
+  const update = changesMarkdown(doc, from, m);
 
   return (
     <Dialog
@@ -82,7 +82,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
                 <span className="block text-[11px] text-neutral-400">
                   {m.brief.timelineDay({
                     at: e.at,
-                    mode: e.kind === 'status' ? 'moment' : e.dated ? 'day' : 'added',
+                    added: e.kind === 'evidence' && !e.dated,
                   })}
                   {' · '}
                   <button
