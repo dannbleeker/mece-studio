@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0 # full history so the PDF's reproducible date is stable
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -101,7 +101,7 @@ jobs:
 
       - name: Email the EPUB to Kindle
         if: steps.kindle.outputs.send == 'true'
-        uses: dawidd6/action-send-mail@v17
+        uses: dawidd6/action-send-mail@42942bc2f8fba4e611b459a018967a6a7c78c68c # v17
         with:
           server_address: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
           server_port: ${{ secrets.SMTP_PORT || 465 }}
