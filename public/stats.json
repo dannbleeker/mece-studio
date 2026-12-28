@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-25T06:34:50.128Z",
-  "commit": "9fe5863",
+  "generatedAt": "2026-12-28T16:41:19.782Z",
+  "commit": "60c17af",
   "headline": {
     "linesTsJs": 30193,
     "tests": 761,
     "lineCoveragePct": 91.7,
-    "commits": 370,
-    "ageDays": 197,
+    "commits": 371,
+    "ageDays": 200,
     "trackedFiles": 340,
     "featureManualPct": 100,
     "featureBookPct": 89,
@@ -354,9 +354,9 @@
   },
   "git": {
     "born": "2026-06-11T17:11:43+02:00",
-    "ageDays": 197,
-    "commits": 370,
-    "commits7d": 6,
+    "ageDays": 200,
+    "commits": 371,
+    "commits7d": 4,
     "authors": [
       {
         "name": "Dann Bleeker Pedersen",
@@ -364,7 +364,7 @@
       },
       {
         "name": "github-actions[bot]",
-        "count": 139
+        "count": 140
       },
       {
         "name": "Claude",
@@ -376,8 +376,8 @@
       }
     ],
     "churn30d": {
-      "added": 2539,
-      "removed": 801
+      "added": 2561,
+      "removed": 813
     },
     "changelogEntries": 169
   }
